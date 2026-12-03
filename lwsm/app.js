@@ -9,7 +9,11 @@ const dDis=$('dDis'),dGr=$('dGrep'),dD=$('dData'),dG=$('dTags'),gc=$('gc'),gs=$(
 const dT=$('dTitle'),ti=$('ti'),tt=$('ttl');
 const dL=$('dList'),fl=$('fl'),ul=$('ul');
 let ly=0,barOff=false,noHideUntil=0,syncOn=false,hit=null,memos=[],cur,tagSel=new Set(),rest=null,preview=true,timer,sel=0,view=[];
-try{memos=JSON.parse(localStorage.getItem(KM)||'[]')}catch(e){}
+/* Damaged storage must not stop the app: a value that is not a list, or entries that are not memos, are left out. The raw text is kept once, under lwsm.memos.damaged. */
+{let raw=null,bad=false;try{raw=localStorage.getItem(KM);memos=JSON.parse(raw||'[]')}catch(e){memos=[];bad=raw!=null&&raw!==''}
+  if(!Array.isArray(memos)){memos=[];bad=true}
+  const good=memos.filter(m=>m&&typeof m==='object'&&m.id!=null&&typeof m.text==='string');if(good.length!==memos.length)bad=true;memos=good;
+  if(bad){try{if(localStorage.getItem(KM+'.damaged')===null)localStorage.setItem(KM+'.damaged',raw||'')}catch(e){}}}
 /* Remember the tag filter (Settings, off by default): the selected tags are saved whenever they change, and restored when the app opens.
    Tags that no longer exist are dropped by the first drawFlt. */
 const FKK='lwsm.fltkeep',FK='lwsm.flt';let fltKeep=false,fltSaved='';
@@ -181,7 +185,7 @@ const render=t=>clean(isHtml(t)?t:renderMd(t));
 
 const applyBg=()=>{const c=cur.bg;box.style.background=c;box.style.color=c?fg(c):'';box.style.setProperty('--link',c?fg(c):'');box.style.setProperty('--mbg',c||'');
   bg.value=c||(matchMedia('(prefers-color-scheme:dark)').matches?'#222831':'#eeeeee')};
-const setMode=(p,focus)=>{preview=p;document.body.dataset.mode=p?'preview':'edit';setTitle();if(p){pv.innerHTML=render(cur.text);olBuild()}else olUpdate();sw.dataset.mode=p?'preview':'edit';const sl=p?'Switch to edit (Enter / Alt+Enter)':'Switch to preview (Alt+Enter)';sw.title=sl;sw.setAttribute('aria-label',sl);ed.hidden=p;pv.hidden=!p;olUpdate();barOff=false;bar.classList.remove('hide');if(!p&&focus&&!coarse)ed.focus();if(p){clearHit();pv.focus({preventScroll:true})}};
+const setMode=(p,focus)=>{preview=p;document.body.dataset.mode=p?'preview':'edit';setTitle();if(p){pv.innerHTML=render(cur.text);olBuild();decorateHeadings()}else olUpdate();sw.dataset.mode=p?'preview':'edit';const sl=p?'Switch to edit (Enter / Alt+Enter)':'Switch to preview (Alt+Enter)';sw.title=sl;sw.setAttribute('aria-label',sl);ed.hidden=p;pv.hidden=!p;olUpdate();barOff=false;bar.classList.remove('hide');if(!p&&focus&&!coarse)ed.focus();if(p){clearHit();pv.focus({preventScroll:true})}};
 const load=(m,p)=>{cur=m;clearHit();setTitle();ed.value=m.text;applyBg();ed.hidden=pv.hidden=false;ed.scrollTop=pv.scrollTop=0;ly=0;setMode(p);try{localStorage.setItem(KC,m.id)}catch(e){}};
 const pool=()=>memos.filter(m=>[...tagSel].every(k=>hasTag(m,k)));
 const canRotate=()=>{const p=pool();return p.length>1||(p.length===1&&p[0].id!==cur.id)};
@@ -413,7 +417,11 @@ document.addEventListener('keydown',e=>{if(dL.open||dT.open||dG.open||dM.open||d
 pv.addEventListener('click',e=>{
   const dv=e.target.closest('svg[data-drawio-viewer]');if(dv&&!e.target.closest('a')){e.preventDefault();openDrawio(dv);return}   /* draw.io diagram: a link on a shape still works as a link */
   const a=e.target.closest('a');if(!a)return;
-  const raw=a.getAttribute('href')||a.getAttribute('xlink:href')||'';if(!raw||raw.startsWith('#'))return;
+  const raw=a.getAttribute('href')||a.getAttribute('xlink:href')||'';if(!raw)return;
+  if(e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&!a.closest('svg')&&(raw.startsWith('#')||isAppLink(raw))){      /* a link to this app: handled here */
+    const hs=raw.startsWith('#')?raw:new URL(raw,document.baseURI).hash;
+    if(hs.length>1&&applyHashLink(hs,raw.startsWith('#')&&hs.indexOf('?id=')<0)){e.preventDefault();return}}
+  if(raw.startsWith('#'))return;
   e.preventDefault();let u;try{u=new URL(raw,document.baseURI).href}catch(x){return}
   if(BAD_SCHEMES.includes(schemeOf(u)))return;window.open(u,'_blank','noopener,noreferrer')});
 const onScroll=e=>{if(Date.now()<noHideUntil||barOff){ly=e.target.scrollTop;return}const y=e.target.scrollTop;if(y>ly+8&&y>60)bar.classList.add('hide');else if(y<ly-8||y<=0)bar.classList.remove('hide');ly=y};
@@ -648,7 +656,7 @@ const toggleBar=()=>{barOff=!barOff;bar.classList.toggle('hide',barOff)};
 const SYK='lwsm.sync',sSync=$('sSync');try{syncOn=localStorage.getItem(SYK)==='1'}catch(e){}
 sSync.checked=syncOn;
 sSync.addEventListener('change',()=>{syncOn=sSync.checked;try{localStorage.setItem(SYK,syncOn?'1':'0')}catch(e){}
-  if(preview&&cur){const st=pv.scrollTop;pv.innerHTML=render(cur.text);olBuild();pv.scrollTop=st}});
+  if(preview&&cur){const st=pv.scrollTop;pv.innerHTML=render(cur.text);olBuild();decorateHeadings();pv.scrollTop=st}});
 const refMargin=()=>olNarrow()?8:bar.offsetHeight+4;     /* the line just below the header is the reference */
 /* The header floats over the text. When the caret has been moved (Find / Search all closed, switched to the editor) and its line is under the header
    or touching it, hide the header for now. It comes back when you scroll up, or with Alt+V. */
@@ -876,5 +884,51 @@ dDis.addEventListener('close',()=>{if(!disSeen)setTimeout(()=>{if(!dDis.open)dDi
 const splash=document.getElementById('splash');
 if(splash)requestAnimationFrame(()=>requestAnimationFrame(()=>{splash.className='done';setTimeout(()=>{splash.remove();askDisclaimer()},300)}));
 else askDisclaimer();
+
+/* ---- links to headings:  ./#heading?id=MEMOID  (and  #heading  for the memo that is open) ----
+   A heading is found by its text (spaces tidied; exact first, then ignoring case); the 2nd, 3rd ... heading with the same text is written heading~2, heading~3.
+   Links that point at the app itself are handled here, in the page: no new tab, no reload. The address bar is cleaned afterwards (a reload then opens the last memo as usual). */
+function normH(s){return s.replace(/\s+/g,' ').trim()}
+function headText(h){const c=h.cloneNode(true);c.querySelectorAll('.hlink').forEach(x=>x.remove());return normH(c.textContent)}
+function headList(){return [...pv.querySelectorAll('h1,h2,h3,h4,h5,h6')].map(h=>({h,t:headText(h)})).filter(x=>x.t)}
+function encH(s){return s.replace(/[%#?&"'<>\s]/g,c=>c==="'"?'%27':encodeURIComponent(c))}     /* only what would be mistaken for syntax; Japanese stays readable */
+function findHeading(spec){const list=headList();if(!list.length||!spec)return null;
+  const look=eq=>{const r=list.find(x=>eq(x.t,spec));if(r)return r.h;
+    const m=/^(.*)~(\d+)$/.exec(spec);if(m&&+m[2]>=2){const same=list.filter(x=>eq(x.t,m[1]));if(same.length>=+m[2])return same[+m[2]-1].h}return null};
+  return look((a,b)=>a===b)||look((a,b)=>a.toLowerCase()===b.toLowerCase())}
+function scrollToHeading(h){const m=olNarrow()?12:bar.offsetHeight+8;noHideUntil=Date.now()+400;
+  pv.scrollTo({top:Math.max(0,pv.scrollTop+h.getBoundingClientRect().top-pv.getBoundingClientRect().top-m)});
+  h.classList.remove('hflash');void h.offsetWidth;h.classList.add('hflash');setTimeout(()=>h.classList.remove('hflash'),1300)}
+function clearHash(){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+function isAppLink(raw){try{const u=new URL(raw,document.baseURI),L=new URL(location.href),n=p=>p.replace(/index\.html$/,'');return u.origin===L.origin&&n(u.pathname)===n(L.pathname)&&u.search===L.search}catch(e){return false}}
+/* soft: a plain #anchor that was clicked - only taken when that heading exists (otherwise the browser's own anchor behaviour stays) */
+function applyHashLink(hash,soft){
+  if(!hash||hash.length<2)return false;
+  const raw=hash.slice(1),i=raw.lastIndexOf('?id='),dec=s=>{try{return decodeURIComponent(s)}catch(e){return s}};
+  const spec=normH(dec(i<0?raw:raw.slice(0,i))),idp=i<0?null:dec(raw.slice(i+4).split('&')[0]);
+  if(idp===null||idp===''){                                           /* the memo that is open */
+    if(!spec||!cur)return false;
+    if(soft){const h=findHeading(spec);if(!h)return false;scrollToHeading(h);return true}
+    if(!preview)load(cur,true);
+    requestAnimationFrame(()=>{const h=findHeading(spec);if(h)scrollToHeading(h);else say('Heading not found',2200)});clearHash();return true}
+  const m=memos.find(x=>String(x.id)===idp);                           /* another memo (or the same one): shown in the preview, whatever the tag filter says */
+  if(!m){say('Memo not found',2200);clearHash();return true}
+  flush();if(m!==cur||!preview)load(m,true);
+  if(spec)requestAnimationFrame(()=>{const h=findHeading(spec);if(h)scrollToHeading(h);else say('Heading not found',2200)});
+  clearHash();return true}
+/* the clip icon after every heading of the preview */
+function decorateHeadings(){const HL_SVG='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';   /* inside the function: it runs at start-up, before the constants further down exist */
+  for(const h of pv.querySelectorAll('h1,h2,h3,h4,h5,h6')){if(h.querySelector(':scope > .hlink')||!headText(h))continue;
+  const b=document.createElement('button');b.type='button';b.className='hlink';b.tabIndex=-1;b.setAttribute('aria-label','Copy a link to this heading');b.title='Copy a link to this heading';b.innerHTML=HL_SVG;h.append(b)}}
+const copyLink=(text,btn)=>{const done=()=>{btn.classList.add('ok');setTimeout(()=>btn.classList.remove('ok'),1000);say('Link copied',1500)};
+  const legacy=()=>{if(clipCopy(text))done();else say('Could not copy to the clipboard',2000)};
+  if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext!==false)navigator.clipboard.writeText(text).then(done,legacy);else legacy()};
+pv.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.hlink');if(!b)return;
+  const h=b.parentElement;if(!h||!/^H[1-6]$/.test(h.tagName)||!cur)return;
+  e.preventDefault();const list=headList(),me=list.find(x=>x.h===h);if(!me)return;
+  const n=list.filter(y=>y.t===me.t).indexOf(me)+1,ea=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  copyLink('<a href="./#'+encH(me.t)+(n>1?'~'+n:'')+'?id='+encodeURIComponent(cur.id)+'" target="_self">'+ea(me.t+' - '+(ttl(cur)||'(untitled)'))+'</a>',b)});
+addEventListener('hashchange',()=>{if(location.hash.length>1)applyHashLink(location.hash)});
+applyHashLink(location.hash);                       /* the app was opened with such a link */
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
