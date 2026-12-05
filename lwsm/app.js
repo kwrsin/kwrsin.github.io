@@ -896,8 +896,21 @@ function findHeading(spec){const list=headList();if(!list.length||!spec)return n
   const look=eq=>{const r=list.find(x=>eq(x.t,spec));if(r)return r.h;
     const m=/^(.*)~(\d+)$/.exec(spec);if(m&&+m[2]>=2){const same=list.filter(x=>eq(x.t,m[1]));if(same.length>=+m[2])return same[+m[2]-1].h}return null};
   return look((a,b)=>a===b)||look((a,b)=>a.toLowerCase()===b.toLowerCase())}
-function scrollToHeading(h){const m=olNarrow()?12:bar.offsetHeight+8;noHideUntil=Date.now()+400;
-  pv.scrollTo({top:Math.max(0,pv.scrollTop+h.getBoundingClientRect().top-pv.getBoundingClientRect().top-m)});
+function placeHeading(h){const m=olNarrow()?12:bar.offsetHeight+8;noHideUntil=Date.now()+400;
+  pv.scrollTo({top:Math.max(0,pv.scrollTop+h.getBoundingClientRect().top-pv.getBoundingClientRect().top-m)})}
+/* An image above the heading has no height until it is loaded; when it finishes, everything below it slides down and the heading leaves its place.
+   So the heading is put back each time such an image finishes (or fails). This ends when the last one is done, after 8 seconds, when the person
+   scrolls by hand (wheel, touch, pointer, key), or when the preview is drawn again (the heading is then gone from the page). */
+function holdHeading(h){
+  const imgs=[...pv.querySelectorAll('img')].filter(x=>!x.complete&&(h.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_PRECEDING)&&!x.contains(h));
+  if(!imgs.length)return;
+  let left=imgs.length,done=false,tm=0;const ev=['wheel','touchstart','pointerdown'];
+  const stop=()=>{if(done)return;done=true;clearTimeout(tm);ev.forEach(n=>pv.removeEventListener(n,stop));document.removeEventListener('keydown',stop,true);
+    imgs.forEach(x=>{x.removeEventListener('load',one);x.removeEventListener('error',one)})};
+  const one=()=>{if(done)return;if(!h.isConnected){stop();return}placeHeading(h);if(--left<=0)stop()};
+  imgs.forEach(x=>{if(x.getAttribute('loading')==='lazy')x.loading='eager';x.addEventListener('load',one);x.addEventListener('error',one)});   /* a lazy image far above would never load, and so never settle */
+  ev.forEach(n=>pv.addEventListener(n,stop,{passive:true}));document.addEventListener('keydown',stop,true);tm=setTimeout(stop,8000)}
+function scrollToHeading(h){placeHeading(h);holdHeading(h);
   h.classList.remove('hflash');void h.offsetWidth;h.classList.add('hflash');setTimeout(()=>h.classList.remove('hflash'),1300)}
 function clearHash(){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 function isAppLink(raw){try{const u=new URL(raw,document.baseURI),L=new URL(location.href),n=p=>p.replace(/index\.html$/,'');return u.origin===L.origin&&n(u.pathname)===n(L.pathname)&&u.search===L.search}catch(e){return false}}
