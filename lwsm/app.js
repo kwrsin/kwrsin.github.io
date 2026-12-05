@@ -56,7 +56,7 @@ const codepenFrame=(e,u,d)=>{
 
 /* Google Maps embed (the iframe code of "Share > Embed a map" and of My Maps "Embed on my site"):
      https://www.google.com/maps/embed?pb=<value>
-     https://www.google.com/maps/d/embed?mid=<id>[&hl=..&ehbc=..&ll=..&z=..]
+     https://www.google.com/maps/d/embed?mid=<id>[&hl=..&ehbc=..&ll=..&z=..]   (also .../maps/d/u/0/embed?mid=...)
    Only these addresses are accepted and the frame is rebuilt: from the pasted tag only the validated address, the title and the height (150-1000 px, default 450) are used. */
 const mapsFrame=(e,u,d)=>{
   if(!u||u.protocol!=='https:'||!['www.google.com','google.com'].includes(u.hostname)||u.username||u.password||u.port)return null;
@@ -66,7 +66,7 @@ const mapsFrame=(e,u,d)=>{
     let dec;try{dec=decodeURIComponent(m[1])}catch(x){return null}
     if(/[\s"'<>`\\\x00-\x1f\x7f]/.test(dec))return null;                         /* what the value means once decoded: no space, quote, angle bracket, backslash or control character */
     src='https://www.google.com/maps/embed?pb='+m[1]}
-  else if(u.pathname==='/maps/d/embed' || u.pathname==='/maps/d/u/0/embed'){
+  else if(/^\/maps\/d\/(?:u\/\d{1,2}\/)?embed$/.test(u.pathname)){                  /* with or without the account part ("Embed on my site" gives /maps/d/u/0/embed); the frame is rebuilt without it */
     const p=u.searchParams,mid=p.get('mid');if(!mid||!/^[A-Za-z0-9_-]{10,80}$/.test(mid))return null;
     const q=new URL('https://www.google.com/maps/d/embed');q.searchParams.set('mid',mid);
     const hl=p.get('hl');if(hl&&/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,4})?$/.test(hl))q.searchParams.set('hl',hl);
@@ -283,7 +283,27 @@ const find=()=>{const k=kw.value;if(!k)return false;if(preview)setMode(false);
   if(!found.length){stat('Not found');clearHit();return false}
   const nx=found.find(a=>a[0]>=from)||found[0];
   showHit(nx[0],nx[1]);stat((found.indexOf(nx)+1)+' / '+found.length+(found.length>=20000?'+':''));return true};
-const replace=()=>{const k=kw.value;if(!k)return;if(preview)setMode(false);const r=rp.value;let re;try{re=mkRe(k,rx.checked,cs.checked)}catch(e){stat(reMsg(e));return}const ins=(x,s,e)=>{ed.focus();ed.setSelectionRange(s,e);if(!document.execCommand('insertText',false,x))ed.setRangeText(x,s,e,'end')};if(all.checked){const t=ed.value;let n=0,m;while((m=re.exec(t))){if(!m[0].length){re.lastIndex++;continue}n++}re.lastIndex=0;const v=rx.checked?t.replace(re,r):t.replace(re,()=>r);if(n>0)ins(v,0,t.length);stat(n+' replaced');changed();return}if(hit){const t=ed.value,a=hit.i,sr=new RegExp(re.source,re.flags.replace('g','')+'y');sr.lastIndex=a;const m=sr.exec(t);if(m&&m.index===a&&m[0].length===hit.len){sr.lastIndex=a;const f=rx.checked?(o=>o.slice(a,a+o.length-t.length+hit.len))(sr[Symbol.replace](t,r)):r;ins(f,a,a+hit.len);changed()}}find()};
+const replace=()=>{const k=kw.value;if(!k)return;if(preview)setMode(false);const r=rp.value;
+  let re;try{re=mkRe(k,rx.checked,cs.checked)}catch(e){stat(reMsg(e));return}
+  /* The new text goes over [s,e) through the browser's editing command (insText), so Undo (Ctrl+Z) brings the old text back, in one step. The editor needs the
+     focus for that. The focus and the scroll position are given back afterwards: Enter in the Replacement box must keep replacing, not type a line break into the memo. */
+  const ins=(x,s,e)=>{const prev=document.activeElement,st=ed.scrollTop;ed.focus({preventScroll:true});ed.setSelectionRange(s,e);insText(x);ed.scrollTop=st;
+    if(prev&&prev!==ed&&prev!==document.body&&typeof prev.focus==='function')prev.focus({preventScroll:true})};
+  if(all.checked){const t=ed.value;let n=0,m;while((m=re.exec(t))){if(!m[0].length){re.lastIndex++;continue}n++}
+    re.lastIndex=0;const v=rx.checked?t.replace(re,r):t.replace(re,()=>r);
+    if(n>0&&v!==t){   /* only what differs goes through the editing command: a small Undo step, and the text does not jump */
+      const mx=Math.min(t.length,v.length),hi=c=>c>=0xD800&&c<=0xDBFF,lo=c=>c>=0xDC00&&c<=0xDFFF;let p=0,q=0;
+      while(p<mx&&t.charCodeAt(p)===v.charCodeAt(p))p++;
+      while(q<mx-p&&t.charCodeAt(t.length-1-q)===v.charCodeAt(v.length-1-q))q++;
+      if(p>0&&hi(t.charCodeAt(p-1)))p--;                                  /* never cut a surrogate pair in two */
+      if(q>0&&lo(t.charCodeAt(t.length-q)))q--;
+      ins(v.slice(p,v.length-q),p,t.length-q)}
+    stat(n+' replaced');changed();return}
+  if(hit){const t=ed.value,a=hit.i,sr=new RegExp(re.source,re.flags.replace('g','')+'y');sr.lastIndex=a;const m=sr.exec(t);
+    if(m&&m.index===a&&m[0].length===hit.len){sr.lastIndex=a;
+      const frag=rx.checked?(o=>o.slice(a,a+o.length-t.length+hit.len))(sr[Symbol.replace](t,r)):r;   /* $1, $2 ... work in regex mode */
+      ins(frag,a,a+hit.len);changed()}}
+  find()};
 
 /* list */
 const drawList=()=>{const q=fl.value.trim().toLowerCase();drawTagBar();
@@ -394,7 +414,20 @@ ed.addEventListener('keydown',e=>{if(dF.open&&isEsc(e)&&!imeBusy(e)){e.preventDe
 document.addEventListener('keyup',e=>{if(e.key==='Enter'){swallowEnter=false;clearTimeout(swT)}},true);
 /* Alt+0 on the main screen (preview or editor): clear the tag filter. (In the memo list Alt+0 does the same through the list's own keys.) */
 const clearTagFilter=()=>{if(!tagSel.size){say('No tag filter',1200);return}tagSel.clear();drawFlt();if(dL.open)drawList();say('Tag filter cleared',1500)};
-document.addEventListener('keydown',e=>{if(dL.open||dT.open||dG.open||dM.open||dR.open||dD.open||dGr.open||dDis.open)return;
+/* The key that opens a panel also closes it: Alt+L list, Alt+G full-text search, Alt+T tags, Alt+M tag manager, Alt+D backup, Alt+R rename
+   (Alt+F, the Find panel, is handled further down). The panel is closed only when the focus is in it, or when it is the only panel open, so with panels
+   on top of each other only the top one answers. It is the same close() as Esc, so the close handlers run. Key repeat is swallowed: a held key
+   would otherwise close and open the panel in turns. */
+const dlgKeys=[['KeyL',dL],['KeyG',dGr],['KeyT',dG],['KeyM',dM],['KeyD',dD],['KeyR',dT]];
+const dlgToggle=e=>{
+  if(!e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return false;
+  const f=dlgKeys.find(([c])=>e.code===c||(c==='KeyR'&&e.key.toLowerCase()==='r'));
+  if(!f||!f[1].open)return false;
+  const d=f[1];if(imeBusy(e))return true;                       /* IME conversion in progress: leave it alone */
+  const a=document.activeElement,openOnes=[dL,dT,dG,dM,dR,dD,dGr,dDis].filter(x=>x.open);
+  if(!(a&&d.contains(a))&&!(openOnes.length===1&&openOnes[0]===d))return false;
+  e.preventDefault();if(!e.repeat)d.close();return true};
+document.addEventListener('keydown',e=>{if(dlgToggle(e))return;if(dL.open||dT.open||dG.open||dM.open||dR.open||dD.open||dGr.open||dDis.open)return;
   if(isEsc(e)&&!imeBusy(e)&&!olNav.hidden){e.preventDefault();olClose();return}
   if(!olNav.hidden){const kk=e.key.toLowerCase();
     if(e.ctrlKey&&!e.altKey&&!e.metaKey&&(kk==='n'||kk==='p')){e.preventDefault();olStep(kk==='n'?1:-1);return}
@@ -405,7 +438,8 @@ document.addEventListener('keydown',e=>{if(dL.open||dT.open||dG.open||dM.open||d
   if(e.altKey&&!c&&!e.shiftKey&&e.code==='Digit0'){e.preventDefault();clearTagFilter();return}   /* Alt+0 */
   if(e.altKey&&!c&&(e.code==='Comma'||e.code==='Period')){e.preventDefault();fsStep(e.code==='Comma'?-1:1);return}
   if(dS.open){if(isEsc(e)&&!imeBusy(e)){e.preventDefault();dS.close()}return}
-  if(dF.open){if(e.altKey&&!c&&e.code==='KeyF'){e.preventDefault();kw.focus();kw.select()}else if(isEsc(e)&&!imeBusy(e)){e.preventDefault();dF.close()}return}
+  if(dF.open){if(e.altKey&&!c&&e.code==='KeyF'){e.preventDefault();const a=document.activeElement;if(a&&dF.contains(a)){if(!e.repeat)dF.close()}else{kw.focus();kw.select()}}   /* focus in Find: close it; elsewhere: back to the Keyword box */
+    else if(isEsc(e)&&!imeBusy(e)){e.preventDefault();dF.close()}return}
   const run=f=>{e.preventDefault();f()},al=e.altKey&&!c,ak=x=>al&&e.code===x,kb=x=>e.key===x||e.code===kc[x];
   /* Enter in the preview (the preview itself or the page has the focus; a link, a button or a Copy button keeps its own Enter): switch to the editor.
      The press is swallowed so that no line break reaches the editor, and so is the key repeat while Enter is held down. Alt+Enter below still switches both ways. */
