@@ -4,6 +4,8 @@ const KM='lwsm.memos',KC='lwsm.cur';
 const ed=$('ed'),pv=$('pv'),sw=$('bSw'),bg=$('bg'),bar=$('bar'),box=$('content');
 const dF=$('dFind'),kw=$('kw'),rp=$('rp'),all=$('all'),cs=$('cs'),rx=$('rx'),st=$('st');
 const dS=$('dSet'),fsr=$('fs');
+/* Build label at the bottom of Settings. Raise it together with the cache version in sw.js ('lwsm-vNN') on every release; the date is the day the build was made. */
+const BUILD='82 · 2026-12-06';$('build').textContent='Build '+BUILD;
 const hitBox=$('hit'),clearHit=()=>{hitBox.textContent='';hit=null};
 const dDis=$('dDis'),dGr=$('dGrep'),dD=$('dData'),dG=$('dTags'),gc=$('gc'),gs=$('gs'),gi=$('gi'),dM=$('dMng'),mg=$('mg'),dR=$('dRest'),tl=$('tl');
 const dT=$('dTitle'),ti=$('ti'),tt=$('ttl');
@@ -315,7 +317,12 @@ const drawList=()=>{const q=fl.value.trim().toLowerCase();drawTagBar();
     li.lastChild.onclick=e=>{e.stopPropagation();del(m)};ul.append(li)});
   const on=ul.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'});
   const b=$('bDelAll');b.textContent=(tagSel.size||q)?'Delete '+view.length+' shown':'Delete all';b.disabled=!view.length};
-const openList=()=>{save();fl.value='';sel=0;drawList();if(!dL.open)dL.showModal();fl.focus()};
+/* On a touch device the Filter box keeps the focus but asks for no soft keyboard (inputmode=none, set before the dialog opens, so that not even the browser's own
+   first focus brings it up); a tap on the box brings the keyboard. A hardware keyboard still types into it. */
+const flNoKb=()=>{if(coarse)fl.setAttribute('inputmode','none')};
+fl.addEventListener('click',()=>{if(fl.getAttribute('inputmode')!=='none')return;
+  const a=fl.selectionStart,b=fl.selectionEnd;fl.removeAttribute('inputmode');fl.blur();fl.focus();try{fl.setSelectionRange(a,b)}catch(e){}});
+const openList=()=>{save();fl.value='';sel=0;drawList();flNoKb();if(!dL.open)dL.showModal();fl.focus()};
 const openMemo=m=>{save();m.updated=Date.now();load(m,true);persist();dL.close()};
 const del=m=>{if(!confirm('Delete "'+(ttl(m)||'this memo')+'"?'))return;
   memos=memos.filter(x=>x.id!==m.id);
@@ -337,7 +344,7 @@ const delAll=()=>{const q=fl.value.trim(),filtered=!!(tagSel.size||q),t=filtered
   tagSel.clear();fl.value='';sel=0;drawFlt();
   if(ids.has(cur.id)||!memos.length){const n=memos.slice().sort((a,b)=>b.updated-a.updated)[0];n?load(n,true):load(newMemo(),false)}
   persist();drawList();say('Deleted '+t.length+' memo'+(t.length>1?'s':''),1800);   /* the memo list stays open, even when it is empty now */
-  if(!memos.length)fl.focus()};                                                      /* (the Delete button is disabled then) */
+  if(!memos.length){flNoKb();fl.focus()}};                                                      /* (the Delete button is disabled then) */
 
 /* events */
 ed.addEventListener('input',changed);
@@ -596,7 +603,7 @@ const parseBackup=t=>{let d;try{d=JSON.parse(t)}catch(e){return null}
     if(title(o.text))ms.push(o)}
   return{memos:ms,fontLevel:d.settings&&d.settings.fontLevel,exported:d.exported,partial:d.partial===true,filter:Array.isArray(d.filter)?d.filter.filter(x=>typeof x==='string').map(norm).filter(Boolean).slice(0,10):[]}};
 /* a restore finished while the memo list is open (Backup & Restore was opened from it): show the memos that are there now */
-const afterRestore=()=>{if(dL.open){drawFlt();sel=0;drawList();fl.focus()}};
+const afterRestore=()=>{if(dL.open){drawFlt();sel=0;drawList();flNoKb();fl.focus()}};
 const startRestore=p=>{if(!p.memos.length){alert('This backup has no memos.');return}rest=p;
   const dt=new Date(p.exported),n=p.memos.length;
   $('rs').textContent=n+' memo'+(n>1?'s':'')+' in this backup'+(isNaN(dt)?'':' (made '+dt.toLocaleString()+')')+'. You have '+memos.length+' now.'+(p.partial?' This is a PARTIAL backup (only memos with tags: '+(p.filter.length?p.filter.map(t=>'#'+t).join(' '):'selected')+').':'');
