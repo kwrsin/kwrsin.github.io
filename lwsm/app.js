@@ -5,7 +5,7 @@ const ed=$('ed'),pv=$('pv'),sw=$('bSw'),bg=$('bg'),bar=$('bar'),box=$('content')
 const dF=$('dFind'),kw=$('kw'),rp=$('rp'),all=$('all'),cs=$('cs'),rx=$('rx'),st=$('st');
 const dS=$('dSet'),fsr=$('fs');
 /* Build label at the bottom of Settings. Raise it together with the cache version in sw.js ('lwsm-vNN') on every release; the date is the day the build was made. */
-const BUILD='82 · 2026-12-06';$('build').textContent='Build '+BUILD;
+const BUILD='83 · 2026-12-14';$('build').textContent='Build '+BUILD;
 const hitBox=$('hit'),clearHit=()=>{hitBox.textContent='';hit=null};
 const dDis=$('dDis'),dGr=$('dGrep'),dD=$('dData'),dG=$('dTags'),gc=$('gc'),gs=$('gs'),gi=$('gi'),dM=$('dMng'),mg=$('mg'),dR=$('dRest'),tl=$('tl');
 const dT=$('dTitle'),ti=$('ti'),tt=$('ttl');
@@ -453,7 +453,7 @@ document.addEventListener('keydown',e=>{if(dlgToggle(e))return;if(dL.open||dT.op
   if(e.key==='Enter'&&!e.altKey&&!c&&!e.shiftKey&&preview&&!e.repeat&&!imeBusy(e)&&(e.target===pv||e.target===document.body||e.target===document.documentElement)){
     e.preventDefault();swallowEnter=true;clearTimeout(swT);swT=setTimeout(()=>{swallowEnter=false},1500);toggleMode()}
   else if(ak('KeyN'))run(doNew);else if(c&&k==='o')run(doImport);else if(c&&k==='s')run(doExport);else if(ak('KeyF'))run(openFind);
-  else if(al&&kb(']'))run(()=>rotate(1));else if(al&&kb('['))run(()=>rotate(-1));else if(al&&e.shiftKey&&(e.code==='Backspace'||e.key==='Backspace'))run(doDelete);else if(al&&(k==='r'||e.code==='KeyR'))run(openTitle);else if(ak('KeyT'))run(openTags);else if(ak('KeyM'))run(openMng);else if(ak('KeyB'))run(doBackup);else if(ak('KeyO'))run(openRestore);else if(ak('KeyD'))run(openData);else if(ak('KeyC'))run(doDuplicate);else if(ak('KeyG'))run(openGrep);else if(ak('KeyH'))run(olToggle);else if(ak('KeyV'))run(toggleBar);else if(ak('KeyL'))run(openList);else if(al&&(e.key==='Enter'||e.code==='NumpadEnter'))run(toggleMode);else if(c&&!e.altKey&&e.code==='KeyU'&&!preview&&document.activeElement===ed&&!imeBusy(e))run(()=>convCase(e.shiftKey));else if(ak('KeyX')&&!e.shiftKey&&!preview&&document.activeElement===ed)run(delLine);else if(ak('KeyZ')&&!e.shiftKey&&!preview&&document.activeElement===ed)run(dupLine);else if(ak('KeyW')&&!e.shiftKey&&!preview&&document.activeElement===ed)run(()=>stretchLines(1));else if(ak('KeyW')&&e.shiftKey&&!preview&&document.activeElement===ed)run(()=>stretchLines(-1));else if(al&&e.shiftKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')&&!preview&&document.activeElement===ed)run(()=>moveLines(e.key==='ArrowUp'?-1:1));else if(e.shiftKey&&!e.altKey&&!c&&(e.key==='Enter'||e.code==='NumpadEnter')&&!preview&&document.activeElement===ed&&!imeBusy(e))run(blankBelow)});
+  else if(al&&kb(']'))run(()=>rotate(1));else if(al&&kb('['))run(()=>rotate(-1));else if(al&&e.shiftKey&&(e.code==='Backspace'||e.key==='Backspace'))run(doDelete);else if(al&&(k==='r'||e.code==='KeyR'))run(openTitle);else if(ak('KeyT'))run(openTags);else if(ak('KeyM'))run(openMng);else if(ak('KeyB'))run(doBackup);else if(ak('KeyO'))run(openRestore);else if(ak('KeyD'))run(openData);else if(ak('KeyC'))run(doDuplicate);else if(ak('KeyG'))run(openGrep);else if(ak('KeyH'))run(olToggle);else if(ak('KeyV'))run(toggleBar);else if(ak('KeyL'))run(openList);else if(al&&e.shiftKey&&(e.key==='Enter'||e.code==='NumpadEnter')&&!preview&&document.activeElement===ed&&!imeBusy(e))run(blankAbove);else if(al&&(e.key==='Enter'||e.code==='NumpadEnter'))run(toggleMode);else if(c&&!e.altKey&&e.code==='KeyU'&&!preview&&document.activeElement===ed&&!imeBusy(e))run(()=>convCase(e.shiftKey));else if(ak('KeyX')&&!e.shiftKey&&!preview&&document.activeElement===ed)run(delLine);else if(ak('KeyZ')&&!e.shiftKey&&!preview&&document.activeElement===ed)run(dupLine);else if(ak('KeyW')&&!e.shiftKey&&!preview&&document.activeElement===ed)run(()=>stretchLines(1));else if(ak('KeyW')&&e.shiftKey&&!preview&&document.activeElement===ed)run(()=>stretchLines(-1));else if(al&&e.shiftKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')&&!preview&&document.activeElement===ed)run(()=>moveLines(e.key==='ArrowUp'?-1:1));else if(e.shiftKey&&!e.altKey&&!c&&(e.key==='Enter'||e.code==='NumpadEnter')&&!preview&&document.activeElement===ed&&!imeBusy(e))run(blankBelow)});
 /* links in the preview: HTML <a href> and also links on SVG shapes (<a href> / <a xlink:href>, whose .href is not a string) */
 pv.addEventListener('click',e=>{
   const dv=e.target.closest('svg[data-drawio-viewer]');if(dv&&!e.target.closest('a')){e.preventDefault();openDrawio(dv);return}   /* draw.io diagram: a link on a shape still works as a link */
@@ -780,13 +780,16 @@ const insText=t=>{if(t===''&&ed.selectionStart===ed.selectionEnd)return;     /* 
 const convCase=lower=>{const s=ed.selectionStart,e=ed.selectionEnd;if(s===e)return;
   const t=ed.value.slice(s,e),n=lower?t.toLowerCase():t.toUpperCase();if(n===t)return;
   insText(n);ed.setSelectionRange(s,s+n.length)};
-/* Line commands (editor only): Shift+Enter = a blank line below, Alt+X = cut the line(s), Alt+Z = duplicate, Alt+W = select lines. Each is one edit, so one Undo. */
+/* Line commands (editor only): Shift+Enter = a blank line below, Alt+Shift+Enter = a blank line above, Alt+X = cut the line(s), Alt+Z = duplicate, Alt+W = select lines. Each is one edit, so one Undo. */
 const lineStart=(t,p)=>p<=0?0:t.lastIndexOf('\n',p-1)+1;
 const lineEnd=(t,p)=>{const i=t.indexOf('\n',p);return i<0?t.length:i};
 /* [start of the first, end (before the line break) of the last] line touched by the selection; a selection that ends at the very start of a line does not touch that line */
 const selLines=(t,s,e)=>{const p=(e>s&&t[e-1]==='\n')?e-1:e;return [lineStart(t,s),lineEnd(t,p)]};
 const blankBelow=()=>{const t=ed.value,b=selLines(t,ed.selectionStart,ed.selectionEnd)[1];
   ed.setSelectionRange(b,b);insText('\n');revealPos(ed.selectionStart)};            /* the caret ends up on the new empty line; a selection is dropped */
+/* Alt+Shift+Enter: an empty line above the current line (above the first line of a selection; the selection is dropped); the caret goes to the new empty line, nothing is carried over from the line below. */
+const blankAbove=()=>{const t=ed.value,a=selLines(t,ed.selectionStart,ed.selectionEnd)[0];
+  ed.setSelectionRange(a,a);insText('\n');ed.setSelectionRange(a,a);revealPos(a)};
 /* copy text to the clipboard through a temporary text box (works without a secure connection); true if it worked. The editor's focus and selection are put back. */
 const clipCopy=t=>{try{
   const af=document.activeElement;
