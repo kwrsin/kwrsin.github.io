@@ -5,7 +5,7 @@ const ed=$('ed'),pv=$('pv'),sw=$('bSw'),bg=$('bg'),bar=$('bar'),box=$('content')
 const dF=$('dFind'),kw=$('kw'),rp=$('rp'),all=$('all'),cs=$('cs'),rx=$('rx'),st=$('st');
 const dS=$('dSet'),fsr=$('fs');
 /* Build label at the bottom of Settings. Raise it together with the cache version in sw.js ('lwsm-vNN') on every release; the date is the day the build was made. */
-const BUILD='83 · 2026-12-14';$('build').textContent='Build '+BUILD;
+const BUILD='84 · 2026-12-18';$('build').textContent='Build '+BUILD;
 const hitBox=$('hit'),clearHit=()=>{hitBox.textContent='';hit=null};
 const dDis=$('dDis'),dGr=$('dGrep'),dD=$('dData'),dG=$('dTags'),gc=$('gc'),gs=$('gs'),gi=$('gi'),dM=$('dMng'),mg=$('mg'),dR=$('dRest'),tl=$('tl');
 const dT=$('dTitle'),ti=$('ti'),tt=$('ttl');

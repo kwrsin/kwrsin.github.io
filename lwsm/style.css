@@ -187,3 +187,18 @@ body.glass #outline{background:color-mix(in srgb,var(--mbg,var(--paper)) 68%,tra
 #ed,#pv{padding-left:max(clamp(14px,4vw,40px),calc((100% - 76ch)/2));padding-right:max(clamp(14px,4vw,40px),calc((100% - 76ch)/2))}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.hit-rect{animation:none}}
+/* Scrollbars of the memo (PC only): the track is transparent, so the memo's own background shows through; the thumb is a soft tone of the text colour.
+   The text area, the preview and the code blocks in it. Touch devices keep their own overlay scrollbars. */
+@media (hover:hover) and (pointer:fine){
+  #ed,#pv,#pv pre{scrollbar-color:rgba(128,128,128,.5) transparent;scrollbar-color:color-mix(in srgb,currentColor 35%,transparent) transparent}
+}
+/* Browsers that do not know scrollbar-color (older Safari and Chrome) get the same look through the -webkit- pieces. */
+@supports not (scrollbar-color:auto){
+  @media (hover:hover) and (pointer:fine){
+    #ed::-webkit-scrollbar,#pv::-webkit-scrollbar,#pv pre::-webkit-scrollbar{width:14px;height:14px;background:transparent}
+    #ed::-webkit-scrollbar-track,#pv::-webkit-scrollbar-track,#pv pre::-webkit-scrollbar-track,
+    #ed::-webkit-scrollbar-corner,#pv::-webkit-scrollbar-corner,#pv pre::-webkit-scrollbar-corner{background:transparent}
+    #ed::-webkit-scrollbar-thumb,#pv::-webkit-scrollbar-thumb,#pv pre::-webkit-scrollbar-thumb{background:rgba(128,128,128,.5);border:3px solid transparent;border-radius:7px;background-clip:padding-box}
+    #ed::-webkit-scrollbar-thumb:hover,#pv::-webkit-scrollbar-thumb:hover,#pv pre::-webkit-scrollbar-thumb:hover{background:rgba(128,128,128,.75);background-clip:padding-box}
+  }
+}
