@@ -5,7 +5,7 @@ const ed=$('ed'),pv=$('pv'),sw=$('bSw'),bg=$('bg'),bar=$('bar'),box=$('content')
 const dF=$('dFind'),kw=$('kw'),rp=$('rp'),all=$('all'),cs=$('cs'),rx=$('rx'),st=$('st');
 const dS=$('dSet'),fsr=$('fs');
 /* Build label at the bottom of Settings. Raise it together with the cache version in sw.js ('lwsm-vNN') on every release; the date is the day the build was made. */
-const BUILD='85 · 2026-12-20';$('build').textContent='Build '+BUILD;
+const BUILD='86 · 2026-12-20';$('build').textContent='Build '+BUILD;
 const hitBox=$('hit'),clearHit=()=>{hitBox.textContent='';hit=null};
 const dDis=$('dDis'),dGr=$('dGrep'),dD=$('dData'),dG=$('dTags'),gc=$('gc'),gs=$('gs'),gi=$('gi'),dM=$('dMng'),mg=$('mg'),dR=$('dRest'),tl=$('tl');
 const dT=$('dTitle'),ti=$('ti'),tt=$('ttl');
@@ -196,8 +196,13 @@ const applyBg=()=>{const c=cur.bg;box.style.background=c;box.style.color=c?fg(c)
 const setMode=(p,focus)=>{preview=p;document.body.dataset.mode=p?'preview':'edit';setTitle();if(p){pv.innerHTML=render(cur.text);olBuild();decorateHeadings()}else olUpdate();sw.dataset.mode=p?'preview':'edit';const sl=p?'Switch to edit (Enter / Alt+Enter)':'Switch to preview (Alt+Enter)';sw.title=sl;sw.setAttribute('aria-label',sl);ed.hidden=p;pv.hidden=!p;olUpdate();barOff=false;bar.classList.remove('hide');if(!p&&focus&&!coarse)ed.focus();if(p){clearHit();pv.focus({preventScroll:true})}};
 const load=(m,p)=>{cur=m;baseText=m.text;clearHit();setTitle();ed.value=m.text;applyBg();ed.hidden=pv.hidden=false;ed.scrollTop=pv.scrollTop=0;ly=0;setMode(p);try{localStorage.setItem(KC,m.id)}catch(e){}};
 const pool=()=>memos.filter(m=>[...tagSel].every(k=>hasTag(m,k)));
+/* Switching memos (the < > buttons, Alt+[ / Alt+], the swipe in the preview) goes through the memos in order of last edit, newest first: 'next' is down the list, towards the older ones.
+   Memos with the same edit time keep their original order. Opening a memo does not change 'edited', so the order does not shuffle while you switch; editing a memo puts it first.
+   The setting 'Switch memos in order of last edit' (on by default) turns this off: then the original order of the memos is used, as before. */
+const LRK='lwsm.rotedit';let rotEdit=true;try{rotEdit=localStorage.getItem(LRK)!=='0'}catch(e){}
+const rotPool=()=>{const p=pool();return rotEdit?p.map((m,i)=>[m,i]).sort((a,b)=>editedOf(b[0])-editedOf(a[0])||a[1]-b[1]).map(x=>x[0]):p};
 const canRotate=()=>{const p=pool();return p.length>1||(p.length===1&&p[0].id!==cur.id)};
-const rotate=d=>{save();const p=pool();
+const rotate=d=>{save();const p=rotPool();
   if(tagSel.size){if(!p.length){say('No memos match the tag filter',1800);return}if(p.length===1&&p[0].id===cur.id){say('Only this memo matches the tag filter',1800);return}}
   if(!p.length)return;const i=p.findIndex(m=>m.id===cur.id);
   const n=p[i<0?(d>0?0:p.length-1):(i+d+p.length)%p.length];
@@ -777,6 +782,7 @@ const LAK='lwsm.listassist',sList=$('sList');let listAssist=true;
 try{listAssist=localStorage.getItem(LAK)!=='0'}catch(e){}
 sList.checked=listAssist;
 sList.addEventListener('change',()=>{listAssist=sList.checked;try{localStorage.setItem(LAK,listAssist?'1':'0')}catch(e){}});
+const sRot=$('sRot');sRot.checked=rotEdit;sRot.addEventListener('change',()=>{rotEdit=sRot.checked;try{localStorage.setItem(LRK,rotEdit?'1':'0')}catch(e){}});
 const tabUnit=()=>tabMode==='s2'?'  ':tabMode==='s4'?'    ':'\t';
 /* insert through the browser's editing command so Undo works; fall back to setRangeText */
 const insText=t=>{if(t===''&&ed.selectionStart===ed.selectionEnd)return;     /* nothing to insert, nothing selected */
