@@ -5,7 +5,7 @@ const ed=$('ed'),pv=$('pv'),sw=$('bSw'),bg=$('bg'),bar=$('bar'),box=$('content')
 const dF=$('dFind'),kw=$('kw'),rp=$('rp'),all=$('all'),cs=$('cs'),rx=$('rx'),st=$('st');
 const dS=$('dSet'),fsr=$('fs');
 /* Build label at the bottom of Settings. Raise it together with the cache version in sw.js ('lwsm-vNN') on every release; the date is the day the build was made. */
-const BUILD='84 · 2026-12-18';$('build').textContent='Build '+BUILD;
+const BUILD='85 · 2026-12-20';$('build').textContent='Build '+BUILD;
 const hitBox=$('hit'),clearHit=()=>{hitBox.textContent='';hit=null};
 const dDis=$('dDis'),dGr=$('dGrep'),dD=$('dData'),dG=$('dTags'),gc=$('gc'),gs=$('gs'),gi=$('gi'),dM=$('dMng'),mg=$('mg'),dR=$('dRest'),tl=$('tl');
 const dT=$('dTitle'),ti=$('ti'),tt=$('ttl');
@@ -15,6 +15,7 @@ let ly=0,barOff=false,noHideUntil=0,syncOn=false,hit=null,memos=[],cur,tagSel=ne
 {let raw=null,bad=false;try{raw=localStorage.getItem(KM);memos=JSON.parse(raw||'[]')}catch(e){memos=[];bad=raw!=null&&raw!==''}
   if(!Array.isArray(memos)){memos=[];bad=true}
   const good=memos.filter(m=>m&&typeof m==='object'&&m.id!=null&&typeof m.text==='string');if(good.length!==memos.length)bad=true;memos=good;
+  for(const m of memos)if(!Number.isFinite(m.edited))m.edited=Number.isFinite(m.updated)?m.updated:Date.now();   /* data from before 'edited' existed */
   if(bad){try{if(localStorage.getItem(KM+'.damaged')===null)localStorage.setItem(KM+'.damaged',raw||'')}catch(e){}}}
 /* Remember the tag filter (Settings, off by default): the selected tags are saved whenever they change, and restored when the app opens.
    Tags that no longer exist are dropped by the first drawFlt. */
@@ -23,7 +24,11 @@ try{fltKeep=localStorage.getItem(FKK)==='1';if(fltKeep){const a=JSON.parse(local
   if(Array.isArray(a))a.filter(x=>typeof x==='string'&&x&&x.length<=100).slice(0,50).forEach(x=>tagSel.add(x.toLowerCase()));fltSaved=JSON.stringify([...tagSel])}}catch(e){}
 const saveFlt=()=>{if(!fltKeep)return;const s=JSON.stringify([...tagSel]);if(s===fltSaved)return;fltSaved=s;try{localStorage.setItem(FK,s)}catch(e){}};   /* only when it changed */
 
-const newMemo=()=>({id:crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2),text:'',bg:'',updated:Date.now()});
+/* Two times per memo: 'updated' = last used (opened, left, saved; it orders the list) and 'edited' = last edited (the text really changed, or tags, name or background were changed; opening does not count).
+   Restore > Merge compares 'edited'. A memo that has no 'edited' (older data, older backups) is taken to have been edited when it was last updated. */
+const newMemo=()=>{const t=Date.now();return{id:crypto.randomUUID?crypto.randomUUID():t+'-'+Math.random().toString(36).slice(2),text:'',bg:'',updated:t,edited:t}};
+const editedOf=m=>Number.isFinite(m.edited)?m.edited:m.updated;
+let baseText='';   /* the text of the current memo as it was when it was opened / last saved: save() compares with it to see whether it was edited */
 const strip=l=>l.replace(/<[^>]*>/g,'').replace(/^[\s#>*\-+`_~|=]+/,'').trim();
 const title=t=>{const n=t.length;for(let p=0;p<=n;){let e=t.indexOf('\n',p);if(e<0)e=n;const s=strip(t.slice(p,Math.min(e,p+20000)));if(s)return s.slice(0,80);p=e+1}return''};  /* reads only up to the first line with visible text (no full split) */
 const ttl=m=>m.name||title(m.text);
@@ -35,7 +40,8 @@ const fg=c=>{const n=parseInt(c.slice(1),16);return((n>>16)*299+(n>>8&255)*587+(
 const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 
 const persist=()=>{try{localStorage.setItem(KM,JSON.stringify(memos));localStorage.setItem(KC,cur.id)}catch(e){alert('Storage is full or unavailable.')}};
-const save=()=>{clearTimeout(timer);if(!title(cur.text))return false;cur.updated=Date.now();if(!memos.includes(cur)){const i=memos.findIndex(m=>m.id===cur.id);i<0?memos.push(cur):memos[i]=cur}persist();return true};
+const touch=()=>{cur.edited=Date.now()};   /* tags, name or background changed */
+const save=()=>{clearTimeout(timer);if(!title(cur.text))return false;const now=Date.now();cur.updated=now;if(cur.text!==baseText){cur.edited=now;baseText=cur.text}if(!memos.includes(cur)){const i=memos.findIndex(m=>m.id===cur.id);i<0?memos.push(cur):memos[i]=cur}persist();return true};
 const changed=()=>{cur.text=ed.value;clearHit();setTitle();clearTimeout(timer);timer=setTimeout(save,400)};
 
 const YT=['www.youtube.com','youtube.com','www.youtube-nocookie.com','youtube-nocookie.com'];
@@ -188,7 +194,7 @@ const render=t=>clean(isHtml(t)?t:renderMd(t));
 const applyBg=()=>{const c=cur.bg;box.style.background=c;box.style.color=c?fg(c):'';box.style.setProperty('--link',c?fg(c):'');box.style.setProperty('--mbg',c||'');
   bg.value=c||(matchMedia('(prefers-color-scheme:dark)').matches?'#222831':'#eeeeee')};
 const setMode=(p,focus)=>{preview=p;document.body.dataset.mode=p?'preview':'edit';setTitle();if(p){pv.innerHTML=render(cur.text);olBuild();decorateHeadings()}else olUpdate();sw.dataset.mode=p?'preview':'edit';const sl=p?'Switch to edit (Enter / Alt+Enter)':'Switch to preview (Alt+Enter)';sw.title=sl;sw.setAttribute('aria-label',sl);ed.hidden=p;pv.hidden=!p;olUpdate();barOff=false;bar.classList.remove('hide');if(!p&&focus&&!coarse)ed.focus();if(p){clearHit();pv.focus({preventScroll:true})}};
-const load=(m,p)=>{cur=m;clearHit();setTitle();ed.value=m.text;applyBg();ed.hidden=pv.hidden=false;ed.scrollTop=pv.scrollTop=0;ly=0;setMode(p);try{localStorage.setItem(KC,m.id)}catch(e){}};
+const load=(m,p)=>{cur=m;baseText=m.text;clearHit();setTitle();ed.value=m.text;applyBg();ed.hidden=pv.hidden=false;ed.scrollTop=pv.scrollTop=0;ly=0;setMode(p);try{localStorage.setItem(KC,m.id)}catch(e){}};
 const pool=()=>memos.filter(m=>[...tagSel].every(k=>hasTag(m,k)));
 const canRotate=()=>{const p=pool();return p.length>1||(p.length===1&&p[0].id!==cur.id)};
 const rotate=d=>{save();const p=pool();
@@ -367,8 +373,8 @@ $('done').onclick=()=>ed.blur();
 /* iOS pans the page when the keyboard opens; keep the close-keyboard button at the top of what is actually visible */
 if(window.visualViewport){const v=window.visualViewport,place=()=>{$('done').style.transform='translate('+v.offsetLeft+'px,'+v.offsetTop+'px)'};v.addEventListener('scroll',place);v.addEventListener('resize',place);place()}
 sw.addEventListener('click',()=>toggleMode());
-bg.addEventListener('input',()=>{cur.bg=bg.value;applyBg();changed()});
-$('bRst').onclick=()=>{cur.bg='';applyBg();changed()};
+bg.addEventListener('input',()=>{cur.bg=bg.value;touch();applyBg();changed()});
+$('bRst').onclick=()=>{if(cur.bg)touch();cur.bg='';applyBg();changed()};
 $('bNew').onclick=doNew;$('bImp').onclick=doImport;$('bExp').onclick=doExport;$('bDel').onclick=doDelete;$('bDup').onclick=doDuplicate;$('bPrev').onclick=()=>rotate(-1);$('bNext').onclick=()=>rotate(1);$('bFind').onclick=openFind;$('bList').onclick=openList;
 $('xF').onclick=()=>dF.close();$('xL').onclick=()=>dL.close();
 $('bDoFind').onclick=find;
@@ -495,12 +501,12 @@ const drawTagBar=()=>{const ts=allTags();for(const k of [...tagSel])if(!ts.some(
   ts.forEach((x,i)=>{const on=tagSel.has(x.t.toLowerCase());const b=chip((i<9?(i+1)+' ':'')+x.t,on?'on':'',()=>{toggleTag(x.t);sel=0;drawList()});
     b.tabIndex=-1;b.setAttribute('aria-pressed',on);if(i<9)b.title='Alt+'+(i+1);tl.append(b)});drawFlt()};
 const drawTags=()=>{setTitle();gc.innerHTML='';gs.innerHTML='';
-  (cur.tags||[]).forEach(t=>gc.append(chip('#'+t+' ✕','on',()=>{cur.tags=cur.tags.filter(x=>x!==t);if(!cur.tags.length)delete cur.tags;save();drawTags();gi.focus()})));
+  (cur.tags||[]).forEach(t=>gc.append(chip('#'+t+' ✕','on',()=>{cur.tags=cur.tags.filter(x=>x!==t);if(!cur.tags.length)delete cur.tags;touch();save();drawTags();gi.focus()})));
   allTags().filter(x=>!hasTag(cur,x.t)).forEach(x=>gs.append(chip('+ '+x.t,'',()=>addTag(x.t))))};
 const addTag=raw=>{const cand=raw.split(/[,、，]/).map(norm).filter(Boolean);
-  if(cand.length){cur.tags=cur.tags||[];const ex=allTags();
+  if(cand.length){cur.tags=cur.tags||[];const ex=allTags(),n0=cur.tags.length;
     for(const c of cand){if(cur.tags.length>=20)break;if(hasTag(cur,c))continue;const f=ex.find(x=>x.t.toLowerCase()===c.toLowerCase());cur.tags.push(f?f.t:c)}
-    save()}
+    if(cur.tags.length!==n0)touch();save()}
   gi.value='';drawTags();gi.focus()};
 const openTags=()=>{if(dG.open)return;if(!title(cur.text)){alert('Type some text first, then add tags.');return}
   save();gi.value='';drawTags();dG.showModal();gi.focus()};
@@ -597,7 +603,8 @@ const doBackup=all=>{save();const part=!all&&tagSel.size>0,list=part?pool():memo
 const parseBackup=t=>{let d;try{d=JSON.parse(t)}catch(e){return null}
   if(!d||d.app!=='lwsm'||!Array.isArray(d.memos))return null;const ms=[];
   for(const m of d.memos){if(!m||typeof m.id!=='string'||typeof m.text!=='string')continue;
-    const o={id:m.id.slice(0,80),text:m.text,bg:/^#[0-9a-f]{6}$/i.test(m.bg)?m.bg:'',updated:Number.isFinite(m.updated)?m.updated:Date.now()};
+    const up=Number.isFinite(m.updated)?m.updated:Date.now();
+    const o={id:m.id.slice(0,80),text:m.text,bg:/^#[0-9a-f]{6}$/i.test(m.bg)?m.bg:'',updated:up,edited:Number.isFinite(m.edited)?m.edited:up};
     if(typeof m.name==='string'&&m.name.trim())o.name=m.name.trim().slice(0,80);
     if(Array.isArray(m.tags)){const tg=[];for(const x of m.tags){if(typeof x!=='string')continue;const n=norm(x);if(n&&!tg.some(z=>z.toLowerCase()===n.toLowerCase()))tg.push(n)}if(tg.length)o.tags=tg}
     if(title(o.text))ms.push(o)}
@@ -609,7 +616,7 @@ const startRestore=p=>{if(!p.memos.length){alert('This backup has no memos.');re
   $('rs').textContent=n+' memo'+(n>1?'s':'')+' in this backup'+(isNaN(dt)?'':' (made '+dt.toLocaleString()+')')+'. You have '+memos.length+' now.'+(p.partial?' This is a PARTIAL backup (only memos with tags: '+(p.filter.length?p.filter.map(t=>'#'+t).join(' '):'selected')+').':'');
   if(dD.open)dD.close();if(!dR.open)dR.showModal()};
 const doMerge=()=>{if(!rest)return;save();let a=0,u=0;
-  for(const m of rest.memos){const i=memos.findIndex(x=>x.id===m.id);if(i<0){memos.push(m);a++}else if(m.updated>memos[i].updated){memos[i]=m;u++}}
+  for(const m of rest.memos){const i=memos.findIndex(x=>x.id===m.id);if(i<0){memos.push(m);a++}else if(editedOf(m)>editedOf(memos[i])){memos[i]=m;u++}}
   const keep=memos.find(x=>x.id===cur.id)||memos.slice().sort((x,y)=>y.updated-x.updated)[0];
   load(keep,true);persist();rest=null;dR.close();afterRestore();say('Merged: '+a+' added, '+u+' updated',2500)};
 const doReplace=()=>{if(!rest)return;
@@ -633,7 +640,7 @@ $('bMerge').onclick=doMerge;$('bRepl').onclick=doReplace;
 
 /* rename: double-click / double-tap the title */
 const openTitle=()=>{if(dT.open)return;if(!title(cur.text)){alert('Type some text first, then rename the memo.');return}ti.value=ttl(cur);dT.showModal();ti.focus();ti.select()};
-const saveTitle=()=>{const v=ti.value.trim().replace(/\s+/g,' ').slice(0,80);if(v)cur.name=v;else delete cur.name;setTitle();save();dT.close()};
+const saveTitle=()=>{const v=ti.value.trim().replace(/\s+/g,' ').slice(0,80),old=cur.name;if(v)cur.name=v;else delete cur.name;if(cur.name!==old)touch();setTitle();save();dT.close()};
 tt.addEventListener('dblclick',openTitle);
 let tapT=0,tapX=0,tapY=0;
 tt.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')return;const n=Date.now();
