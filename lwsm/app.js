@@ -5,7 +5,7 @@ const ed=$('ed'),pv=$('pv'),sw=$('bSw'),bg=$('bg'),bar=$('bar'),box=$('content')
 const dF=$('dFind'),kw=$('kw'),rp=$('rp'),all=$('all'),cs=$('cs'),rx=$('rx'),st=$('st');
 const dS=$('dSet'),fsr=$('fs');
 /* Build label at the bottom of Settings. Raise it together with the cache version in sw.js ('lwsm-vNN') on every release; the date is the day the build was made. */
-const BUILD='86 · 2026-12-20';$('build').textContent='Build '+BUILD;
+const BUILD='87 · 2026-12-22';$('build').textContent='Build '+BUILD;
 const hitBox=$('hit'),clearHit=()=>{hitBox.textContent='';hit=null};
 const dDis=$('dDis'),dGr=$('dGrep'),dD=$('dData'),dG=$('dTags'),gc=$('gc'),gs=$('gs'),gi=$('gi'),dM=$('dMng'),mg=$('mg'),dR=$('dRest'),tl=$('tl');
 const dT=$('dTitle'),ti=$('ti'),tt=$('ttl');
@@ -66,6 +66,30 @@ const codepenFrame=(e,u,d)=>{
      https://www.google.com/maps/embed?pb=<value>
      https://www.google.com/maps/d/embed?mid=<id>[&hl=..&ehbc=..&ll=..&z=..]   (also .../maps/d/u/0/embed?mid=...)
    Only these addresses are accepted and the frame is rebuilt: from the pasted tag only the validated address, the title and the height (150-1000 px, default 450) are used. */
+/* draw.io viewer (iframe code of draw.io: Share > Embed > Iframe): https://viewer.diagrams.net/?<options>#<what to show>. Only that host is accepted, and only two kinds of '#...' part:
+   #R<data>  = the diagram itself, packed into the address (it is not sent to any server) ("Include a copy of my diagram");
+   #W<id>/<id>!<number> = a file in OneDrive (the viewer asks for a sign-in when the file needs one).
+   Any other kind (#U<address>, #G, #H ...) is refused. The frame is rebuilt: of the options only the ones the viewer's embed code uses are kept, and of the pasted tag only the title and the height
+   (from the height attribute or the style, 100-1000 px, default 300). The width is always the width of the memo. */
+const DIO_OPT=[['tags',v=>v.length<=200&&/^[\w\s{}\[\]",:.-]*$/.test(v)],['lightbox',v=>/^[01]$/.test(v)],['highlight',v=>/^[0-9A-Fa-f]{6}$/.test(v)],['edit',v=>v==='_blank'],['layers',v=>/^[01]$/.test(v)],['nav',v=>/^[01]$/.test(v)],
+  ['page-id',v=>/^[\w-]{1,40}$/.test(v)],['dark',v=>/^(?:auto|0|1)$/.test(v)],['page',v=>/^\d{1,4}$/.test(v)]];
+const DIO_MAX=65536;
+const drawioFrame=(e,u,d)=>{
+  if(!u||u.protocol!=='https:'||u.hostname!=='viewer.diagrams.net'||u.username||u.password||u.port||u.pathname!=='/')return null;
+  const h=u.hash;
+  const okR=/^#R[A-Za-z0-9+\/=%_-]+$/.test(h)&&h.length<=DIO_MAX+2&&!/%(?![0-9A-Fa-f]{2})/.test(h);
+  const okW=/^#W[0-9A-Fa-f]{8,32}(?:%2F|%2f|\/)[0-9A-Fa-f]{8,32}(?:!|%21)\d{1,12}$/.test(h);
+  if(!okR&&!okW)return null;
+  const q=new URL('https://viewer.diagrams.net/');
+  for(const [k,ok] of DIO_OPT){const v=u.searchParams.get(k);if(v!==null&&ok(v))q.searchParams.set(k,v)}
+  const hs=e.getAttribute('height')||'',st=/(?:^|;)\s*height\s*:\s*(\d{1,4})px\s*(?:;|$)/i.exec(e.getAttribute('style')||'');
+  let ht=/^\s*\d+(?:px)?\s*$/.test(hs)?parseInt(hs,10):(st?parseInt(st[1],10):300);ht=Math.max(100,Math.min(1000,ht));
+  const n=d.createElement('iframe');n.src=q.href+h;
+  n.title=(e.getAttribute('title')||'draw.io diagram').slice(0,100);
+  n.setAttribute('loading','lazy');n.setAttribute('referrerpolicy','strict-origin-when-cross-origin');n.setAttribute('allowfullscreen','');
+  n.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms allow-modals');   /* no top navigation */
+  n.setAttribute('data-embed','drawio');n.setAttribute('style','height:'+ht+'px');
+  return n};
 const mapsFrame=(e,u,d)=>{
   if(!u||u.protocol!=='https:'||!['www.google.com','google.com'].includes(u.hostname)||u.username||u.password||u.port)return null;
   let src;
@@ -161,7 +185,8 @@ const clean=h=>{styleDrops.length=0;const d=new DOMParser().parseFromString(h,'t
         n.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox');
         e.replaceWith(n);return}
       const cp=codepenFrame(e,u,d);if(cp){e.replaceWith(cp);return}
-      const gm=mapsFrame(e,u,d);if(gm){e.replaceWith(gm);return}}
+      const gm=mapsFrame(e,u,d);if(gm){e.replaceWith(gm);return}
+      const dw=drawioFrame(e,u,d);if(dw){e.replaceWith(dw);return}}
     e.remove()});
   const dio=new Map();
   d.body.querySelectorAll('svg').forEach(sv=>{const m=/window\.open\(\s*'(https:\/\/viewer\.diagrams\.net\/[^']*)'/.exec(sv.getAttribute('onclick')||'');const v=m&&drawioUrl(m[1]);if(v&&sv.hasAttribute('content'))dio.set(sv,v)});
