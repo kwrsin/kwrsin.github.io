@@ -5,7 +5,7 @@ const ed=$('ed'),pv=$('pv'),sw=$('bSw'),bg=$('bg'),bar=$('bar'),box=$('content')
 const dF=$('dFind'),kw=$('kw'),rp=$('rp'),all=$('all'),cs=$('cs'),rx=$('rx'),st=$('st');
 const dS=$('dSet'),fsr=$('fs');
 /* Build label at the bottom of Settings. Raise it together with the cache version in sw.js ('lwsm-vNN') on every release; the date is the day the build was made. */
-const BUILD='87 · 2026-12-22';$('build').textContent='Build '+BUILD;
+const BUILD='88 · 2026-12-23';$('build').textContent='Build '+BUILD;
 const hitBox=$('hit'),clearHit=()=>{hitBox.textContent='';hit=null};
 const dDis=$('dDis'),dGr=$('dGrep'),dD=$('dData'),dG=$('dTags'),gc=$('gc'),gs=$('gs'),gi=$('gi'),dM=$('dMng'),mg=$('mg'),dR=$('dRest'),tl=$('tl');
 const dT=$('dTitle'),ti=$('ti'),tt=$('ttl');
@@ -1023,6 +1023,22 @@ pv.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('butt
   e.preventDefault();const list=headList(),me=list.find(x=>x.h===h);if(!me)return;
   const n=list.filter(y=>y.t===me.t).indexOf(me)+1,ea=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   copyLink('<a href="./#'+encH(me.t)+(n>1?'~'+n:'')+'?id='+encodeURIComponent(cur.id)+'" target="_self">'+ea(me.t+' - '+(ttl(cur)||'(untitled)'))+'</a>',b)});
+/* Printing. The page is a window of fixed size with the memo scrolling inside it, so a plain print would only get what is in the window. For a print, #pv is filled with the whole rendered memo
+   (in the editor too, from the text as it is now) and shown in full; the rules in style.css (@media print) hide the rest of the page and lay the text out for paper. Embedded frames do not print:
+   each becomes one line with its title and (the beginning of) its address. The title of the page is the title of the memo while printing (it becomes the name of a PDF). Afterwards the screen is put back. */
+let printSt=null;
+const printPrepare=()=>{if(printSt||!cur)return;
+  printSt={preview,hidden:pv.hidden,st:pv.scrollTop};
+  if(!ed.hidden)cur.text=ed.value;                       /* as the editor has it now */
+  pv.innerHTML=render(cur.text);pv.hidden=false;
+  pv.querySelectorAll('iframe').forEach(f=>{const p=document.createElement('p'),a=f.getAttribute('src')||'';p.className='pr-embed';
+    p.textContent='\u25B6 '+(f.title||'Embedded content')+' \u2014 '+(a.length>100?a.slice(0,100)+'\u2026':a);f.replaceWith(p)});
+  document.title=ttl(cur)||BASE};
+const printDone=()=>{if(!printSt)return;const t=printSt;printSt=null;
+  if(t.preview){pv.innerHTML=render(cur.text);olBuild();decorateHeadings();pv.scrollTop=t.st}else pv.innerHTML='';
+  pv.hidden=t.hidden;setTitle()};
+addEventListener('beforeprint',printPrepare);addEventListener('afterprint',printDone);
+try{const mq=matchMedia('print');const f=e=>e.matches?printPrepare():printDone();mq.addEventListener?mq.addEventListener('change',f):mq.addListener&&mq.addListener(f)}catch(e){}   /* browsers that do not send beforeprint */
 addEventListener('hashchange',()=>{if(location.hash.length>1)applyHashLink(location.hash)});
 applyHashLink(location.hash);                       /* the app was opened with such a link */
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

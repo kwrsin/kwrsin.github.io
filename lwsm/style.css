@@ -202,3 +202,24 @@ body.glass #outline{background:color-mix(in srgb,var(--mbg,var(--paper)) 68%,tra
     #ed::-webkit-scrollbar-thumb:hover,#pv::-webkit-scrollbar-thumb:hover,#pv pre::-webkit-scrollbar-thumb:hover{background:rgba(128,128,128,.75);background-clip:padding-box}
   }
 }
+/* Print (v88): the whole memo, formatted, on white paper. app.js fills #pv with the rendered memo for the print (also from the editor) and shows it. */
+@media print{
+  @page{margin:14mm 12mm}
+  :root{--bg:#fff;--paper:#fff;--ink:#000;--line:#bbb;--link:#0645ad;--hl:#fff7a8;color-scheme:light}
+  html,body{height:auto;overflow:visible;background:#fff;color:#000}
+  body{padding:0}
+  body>*:not(#content){display:none!important}
+  #content{position:static;height:auto;overflow:visible;border:0;border-radius:0;background:#fff!important;color:#000!important;--link:#0645ad!important;--mbg:#fff!important}
+  #content>*:not(#pv){display:none!important}
+  #pv{display:block!important;position:static;inset:auto;width:auto;height:auto;overflow:visible;padding:0!important;background:#fff;color:#000;font-size:11pt;line-height:1.6}
+  #pv .hlink,#pv .cb-copy{display:none!important}
+  #pv :is(h1,h2,h3,h4,h5,h6){break-after:avoid;break-inside:avoid}
+  #pv :is(p,li,blockquote){orphans:3;widows:3}
+  #pv :is(img,svg,figure){max-width:100%;break-inside:avoid}
+  #pv img{height:auto}
+  #pv tr{break-inside:avoid}
+  #pv thead{display:table-header-group}
+  #pv .codeblock{break-inside:avoid;overflow:visible}
+  #pv pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible}
+  #pv .pr-embed{margin:.8em 0;padding:.3em .8em;border-left:3px solid #888;color:#333;font-size:.9em;overflow-wrap:anywhere;break-inside:avoid}
+}
