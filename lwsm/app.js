@@ -5,7 +5,7 @@ const ed=$('ed'),pv=$('pv'),sw=$('bSw'),bg=$('bg'),bar=$('bar'),box=$('content')
 const dF=$('dFind'),kw=$('kw'),rp=$('rp'),all=$('all'),cs=$('cs'),rx=$('rx'),st=$('st');
 const dS=$('dSet'),fsr=$('fs');
 /* Build label at the bottom of Settings. Raise it together with the cache version in sw.js ('lwsm-vNN') on every release; the date is the day the build was made. */
-const BUILD='88 · 2026-12-23';$('build').textContent='Build '+BUILD;
+const BUILD='89 · 2026-12-24';$('build').textContent='Build '+BUILD;
 const hitBox=$('hit'),clearHit=()=>{hitBox.textContent='';hit=null};
 const dDis=$('dDis'),dGr=$('dGrep'),dD=$('dData'),dG=$('dTags'),gc=$('gc'),gs=$('gs'),gi=$('gi'),dM=$('dMng'),mg=$('mg'),dR=$('dRest'),tl=$('tl');
 const dT=$('dTitle'),ti=$('ti'),tt=$('ttl');
@@ -89,6 +89,28 @@ const drawioFrame=(e,u,d)=>{
   n.setAttribute('loading','lazy');n.setAttribute('referrerpolicy','strict-origin-when-cross-origin');n.setAttribute('allowfullscreen','');
   n.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms allow-modals');   /* no top navigation */
   n.setAttribute('data-embed','drawio');n.setAttribute('style','height:'+ht+'px');
+  return n};
+/* Google Sheets published to the web (File > Share > Publish to web > Embed): a table (.../pubhtml) or a chart (.../pubchart). Both are public pages that need no sign-in.
+   https://docs.google.com/spreadsheets/d/e/2PACX-<id>/pubhtml?gid=0&single=true&widget=true&headers=false
+   https://docs.google.com/spreadsheets/d/e/2PACX-<id>/pubchart?oid=<number>&format=interactive
+   Only those two addresses are accepted (not the edit / share address of a sheet, not output=csv and the like); of the options only the known ones with a valid value are kept, in a fixed order;
+   of the pasted tag only the title and the height are used (height attribute or style, 100-1000 px; default 400 for a table and 371 for a chart). The width is always the width of the memo. */
+const SHEET_OPT={pubhtml:[['gid',v=>/^\d{1,12}$/.test(v)],['single',v=>/^(?:true|false)$/.test(v)],['widget',v=>/^(?:true|false)$/.test(v)],['headers',v=>/^(?:true|false)$/.test(v)],['chrome',v=>/^(?:true|false)$/.test(v)],
+    ['range',v=>/^[A-Za-z]{1,3}\d{1,7}(?::[A-Za-z]{1,3}\d{1,7})?$/.test(v)],['rm',v=>v==='minimal']],
+  pubchart:[['oid',v=>/^\d{1,12}$/.test(v)],['format',v=>/^(?:interactive|image)$/.test(v)]]};
+const sheetsFrame=(e,u,d)=>{
+  if(!u||u.protocol!=='https:'||u.hostname!=='docs.google.com'||u.username||u.password||u.port)return null;
+  const m=/^\/spreadsheets\/d\/e\/(2PACX-[\w-]{20,200})\/(pubhtml|pubchart)$/.exec(u.pathname);if(!m)return null;
+  const kind=m[2],q=new URL('https://docs.google.com/spreadsheets/d/e/'+m[1]+'/'+kind);
+  for(const [k,ok] of SHEET_OPT[kind]){const v=u.searchParams.get(k);if(v!==null&&ok(v))q.searchParams.set(k,v)}
+  if(kind==='pubchart'&&!q.searchParams.has('oid'))return null;                      /* a chart needs its number */
+  const hs=e.getAttribute('height')||'',st=/(?:^|;)\s*height\s*:\s*(\d{1,4})px\s*(?:;|$)/i.exec(e.getAttribute('style')||'');
+  let ht=/^\s*\d+(?:px)?\s*$/.test(hs)?parseInt(hs,10):(st?parseInt(st[1],10):(kind==='pubchart'?371:400));ht=Math.max(100,Math.min(1000,ht));
+  const n=d.createElement('iframe');n.src=q.href;
+  n.title=(e.getAttribute('title')||(kind==='pubchart'?'Google Sheets chart':'Google Sheets')).slice(0,100);
+  n.setAttribute('loading','lazy');n.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+  n.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms allow-modals');   /* no top navigation */
+  n.setAttribute('data-embed','gsheet');n.setAttribute('style','height:'+ht+'px');
   return n};
 const mapsFrame=(e,u,d)=>{
   if(!u||u.protocol!=='https:'||!['www.google.com','google.com'].includes(u.hostname)||u.username||u.password||u.port)return null;
@@ -186,7 +208,8 @@ const clean=h=>{styleDrops.length=0;const d=new DOMParser().parseFromString(h,'t
         e.replaceWith(n);return}
       const cp=codepenFrame(e,u,d);if(cp){e.replaceWith(cp);return}
       const gm=mapsFrame(e,u,d);if(gm){e.replaceWith(gm);return}
-      const dw=drawioFrame(e,u,d);if(dw){e.replaceWith(dw);return}}
+      const dw=drawioFrame(e,u,d);if(dw){e.replaceWith(dw);return}
+      const gs=sheetsFrame(e,u,d);if(gs){e.replaceWith(gs);return}}
     e.remove()});
   const dio=new Map();
   d.body.querySelectorAll('svg').forEach(sv=>{const m=/window\.open\(\s*'(https:\/\/viewer\.diagrams\.net\/[^']*)'/.exec(sv.getAttribute('onclick')||'');const v=m&&drawioUrl(m[1]);if(v&&sv.hasAttribute('content'))dio.set(sv,v)});
