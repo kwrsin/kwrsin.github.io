@@ -1,0 +1,32 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Node to JSON</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eef2,#141c24);--card:light-dark(#fff,#202b36);--ink:light-dark(#17242f,#e2e9ef);--line:light-dark(#a9bac8,#4a5d6e);--hi:light-dark(#00796b,#4fd1bd)}
+*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:3px 8px}
+:focus-visible{outline:2px solid var(--hi)}
+header{display:flex;gap:6px;padding:6px;flex-wrap:wrap;background:var(--card);border-bottom:1px solid var(--line)}header b{margin-right:auto;font:600 16px ui-monospace,monospace}#q{width:11em}
+main{flex:1;display:flex;min-height:0;position:relative}#view{flex:1;overflow:auto;cursor:grab;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:20px 20px}
+#tree{width:max-content;padding:40vh 40vw}
+.br{display:flex;align-items:center}.kids{display:flex;flex-direction:column;margin-left:20px;position:relative}.kids::before{content:"";position:absolute;left:-20px;top:50%;width:10px;border-top:1px solid var(--line)}
+.kids>.br{padding:4px 0 4px 10px;position:relative}.kids>.br::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1px solid var(--line)}.kids>.br:first-child::before{top:50%}.kids>.br:last-child::before{bottom:50%}.kids>.br:only-child::before{display:none}.kids>.br::after{content:"";position:absolute;left:0;top:50%;width:10px;border-top:1px solid var(--line)}
+.node{cursor:pointer;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:5px;padding:6px 10px;min-width:110px;user-select:none;display:flex;gap:8px;align-items:center}
+.node.sel{outline:2px solid var(--hi)}.node.hit{background:light-dark(#fff0a8,#5c4d12)}.node.drop-in{box-shadow:0 0 0 4px var(--hi)}.node.drop-before{box-shadow:0 -4px var(--hi)}.node.drop-after{box-shadow:0 4px var(--hi)}
+.node button{padding:0 5px}
+aside{width:340px;overflow:auto;padding:10px;background:var(--card);border-left:1px solid var(--line)}aside.closed{display:none}
+.prop{border:1px solid var(--line);border-radius:4px;padding:6px;margin:6px 0;display:grid;grid-template-columns:1fr auto auto;gap:4px}.prop .v{grid-column:1/-1;font-family:ui-monospace,monospace;min-width:0}
+input[type=text],textarea{width:100%}textarea{min-height:120px}pre{overflow:auto}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;max-width:min(560px,94vw)}dialog li{cursor:pointer;padding:4px}li.on{background:var(--hi);color:var(--bg)}
+#menu{position:fixed;display:flex;flex-direction:column;z-index:5}
+@media(max-width:700px){aside{position:absolute;inset:0 0 0 auto;width:min(340px,92vw)}#tree{padding:30vh 20px}}
+header{align-items:center;gap:10px;padding:8px 12px;box-shadow:0 2px 8px #0002;z-index:2}header b{display:flex;align-items:center;gap:8px}header img{width:28px}
+nav{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}nav button{display:flex;align-items:center;gap:6px;border:0;border-radius:0;padding:6px 10px;cursor:pointer}nav button:hover{background:var(--bg)}nav button+button{border-left:1px solid var(--line)}
+nav svg{width:16px;height:16px;fill:none;stroke:var(--hi);stroke-width:2;stroke-linejoin:round}#q{border-radius:20px;padding:6px 14px;width:14em}
+#menu[hidden],#help[hidden]{display:none}#help{position:fixed;inset:0;z-index:8;background:var(--bg);overflow:auto;padding:20px}#help>div{max-width:640px;margin:auto}#help pre{white-space:pre-wrap;line-height:1.9;font-family:inherit}
+#splash{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:12px;background:#141c24;color:#e2e9ef;font:600 22px ui-monospace,monospace;transition:opacity .3s}#splash img{width:96px}#splash.out{opacity:0;pointer-events:none}
+@media(max-width:900px){nav span{display:none}header b{font-size:0}#q{width:9em}}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;cursor:pointer}.tabs button[aria-pressed=true]{border-bottom-color:var(--hi);font-weight:600}#md{min-height:120px;padding:4px;overflow-wrap:anywhere}
+</style></head><body>
+<header><b><img src="icon.svg" alt="">Node to JSON</b><nav><button data-a="new" ><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM12 11v6M9 14h6"/></svg><span></span></button><button data-a="open" ><svg viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></svg><span></span></button><button data-a="save" ><svg viewBox="0 0 24 24"><path d="M5 4h12l3 3v13H4V4zM8 4v5h7V4M8 20v-6h8v6"/></svg><span></span></button></nav><input id="q" type="search"><nav><button data-a="import" title="Alt+I"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg><span></span></button><button data-a="export" title="Alt+E"><svg viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 20h16"/></svg><span></span></button></nav><nav><button data-a="menu" aria-label="menu">⋮</button><button data-a="props" title="Alt+P"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM14 4v16"/></svg><span></span></button><button data-a="help" aria-label="help">?</button></nav></header>
+
+<main><div id="view"><div id="tree"></div></div><aside id="side"></aside></main>
+<dialog id="dlg"></dialog><div id="menu" hidden></div><section id="help" hidden></section><div id="splash"><img src="icon.svg" alt="">Node to JSON</div><input type="file" id="file" accept=".json,.n2j" hidden>
+<script src="app.js"></script></body></html>
