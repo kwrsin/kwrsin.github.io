@@ -1,13 +1,13 @@
 'use strict';
 const L={
-ja:{go:'開く (Alt+O)',badUrl:'開けないURLです',delUrl:'URLを削除',fold:'折りたたみ (Alt+V)',new:'新規',open:'開く',save:'保存',import:'インポート',export:'エクスポート',props:'プロパティ',search:'検索 (Alt+F)',add:'ノード作成',del:'ノードを削除',copy:'コピー',cut:'切り取り',paste:'貼り付け',dup:'複製',color:'色',name:'キー名',addP:'プロパティ追加',link:'リンク追加…',broken:'(切れたリンク)',none:'ノードを選択してください',recent:'最近開いたファイル',pick:'ファイルを選択…',last:'前回のファイルを開く',close:'閉じる',discard:'未保存の変更を破棄しますか？',bad:'読み込めないファイルです',saved:'保存しました',ok:'同意して始める',disc:'本ソフトは無保証です。データの損失などについて作者は責任を負いません。重要なデータはバックアップしてください。',help:`Tab 子ノード / Enter 兄弟ノード
+ja:{go:'開く (Alt+O)',badUrl:'開けないURLです',delUrl:'URLを削除',fold:'折りたたみ (Alt+V)',new:'新規',open:'開く',save:'保存',export:'エクスポート',props:'プロパティ',search:'検索 (Alt+F)',add:'ノード作成',del:'ノードを削除',copy:'コピー',cut:'切り取り',paste:'貼り付け',dup:'複製',color:'色',name:'キー名',addP:'プロパティ追加',link:'リンク追加…',broken:'(切れたリンク)',none:'ノードを選択してください',recent:'最近開いたファイル',pick:'ファイルを選択…',last:'前回のファイルを開く',close:'閉じる',discard:'未保存の変更を破棄しますか？',bad:'読み込めないファイルです',saved:'保存しました',ok:'同意して始める',disc:'本ソフトは無保証です。データの損失などについて作者は責任を負いません。重要なデータはバックアップしてください。',help:`Tab 子ノード / Enter 兄弟ノード
 矢印・Alt+H J K L 移動
 Alt+O URLを開く / Alt+V 折りたたみ
 Alt+↑↓ 順番入れ替え
 Ctrl+C コピー / X 切り取り / V 貼り付け / D 複製
 Backspace ノード・プロパティ削除
 F2・ダブルクリック プロパティ編集
-Alt+E エクスポート / Alt+I インポート
+Alt+E エクスポート
 Ctrl+S 保存 / Ctrl+O 開く
 Alt+< > 縮小・拡大 / Ctrl+U 中央表示
 Alt+F 検索 (Enterで次へ) / Alt+P プロパティ
@@ -18,14 +18,14 @@ Ctrl・Shift+クリック 複数選択
 保存先のあるプロジェクトは自動保存します。
 配列・オブジェクトは、参照先のノードを作ってからリンクします。
 外部ライブラリは使用していません。`},
-en:{go:'Open link (Alt+O)',badUrl:'Cannot open this URL',delUrl:'Remove URL',fold:'Fold (Alt+V)',new:'New',open:'Open',save:'Save',import:'Import',export:'Export',props:'Properties',search:'Search (Alt+F)',add:'Add node',del:'Delete node',copy:'Copy',cut:'Cut',paste:'Paste',dup:'Duplicate',color:'Color',name:'Key name',addP:'Add property',link:'Add link…',broken:'(broken link)',none:'Select a node',recent:'Recent files',pick:'Choose file…',last:'Reopen last file',close:'Close',discard:'Discard unsaved changes?',bad:'Cannot read this file',saved:'Saved',ok:'Agree and start',disc:'Provided without warranty. The author is not liable for data loss. Back up important data.',help:`Tab child / Enter sibling
+en:{go:'Open link (Alt+O)',badUrl:'Cannot open this URL',delUrl:'Remove URL',fold:'Fold (Alt+V)',new:'New',open:'Open',save:'Save',export:'Export',props:'Properties',search:'Search (Alt+F)',add:'Add node',del:'Delete node',copy:'Copy',cut:'Cut',paste:'Paste',dup:'Duplicate',color:'Color',name:'Key name',addP:'Add property',link:'Add link…',broken:'(broken link)',none:'Select a node',recent:'Recent files',pick:'Choose file…',last:'Reopen last file',close:'Close',discard:'Discard unsaved changes?',bad:'Cannot read this file',saved:'Saved',ok:'Agree and start',disc:'Provided without warranty. The author is not liable for data loss. Back up important data.',help:`Tab child / Enter sibling
 Arrows, Alt+H J K L move
 Alt+O open URL / Alt+V fold
 Alt+Up/Down reorder
 Ctrl+C copy / X cut / V paste / D duplicate
 Backspace delete node or property
 F2 / double-click edit properties
-Alt+E export / Alt+I import
+Alt+E export
 Ctrl+S save / Ctrl+O open
 Alt+< > zoom / Ctrl+U center
 Alt+F search (Enter: next) / Alt+P properties
@@ -112,7 +112,6 @@ function showHelp(){help.innerHTML=`<div><button>← ${T.close}</button><pre>${T
 function editProps(){if(!cur)return;side.classList.remove('closed');(side.querySelector('.prop input')||side.querySelector('[data-n=name]'))?.focus()}
 let last={};
 const act={new:()=>sure()&&load(mk('root'),null),open:openDialog,save,export:exportJSON,
-import:()=>choose(r=>{const to=find(cur)?.n||root;edit(()=>{to.open=true;to.children.push(clone(JSON.stringify(r)))})}),
 menu:()=>showMenu(16,innerHeight),go:()=>openUrl(find(cur)?.n),fold,props:()=>side.classList.toggle('closed'),help:showHelp,
 add:()=>add(),del:remove,copy,cut:()=>{copy();remove()},paste,dup};
 document.addEventListener('click',e=>{const d=(e.target.closest('[data-a],[data-m]')||e.target).dataset;if(!d.m)menu.hidden=true;if(d.a){e.stopPropagation();act[d.a]()}if(d.m){menu.hidden=true;act[d.m]()}});
@@ -137,7 +136,7 @@ if(e.key==='Escape'&&(!help.hidden||!menu.hidden)){e.preventDefault();help.hidde
 if(!help.hidden)return;
 if(e.key==='F2'){e.preventDefault();return editProps()}const c=e.ctrlKey||e.metaKey,a=e.altKey,k=e.key.toLowerCase(),t=e.target,stop=()=>e.preventDefault();
 if(c&&k==='s'){stop();return save()}if(c&&k==='o'){stop();return openDialog()}
-if(a){const f={KeyF:()=>$('#q').focus(),KeyP:act.props,KeyE:exportJSON,KeyI:act.import,Comma:()=>scale(1/1.15),Period:()=>scale(1.15),KeyH:()=>nav('l'),KeyL:()=>nav('r'),KeyO:act.go,KeyK:()=>nav('u'),KeyJ:()=>nav('d'),KeyV:fold,ArrowUp:()=>reorder(-1),ArrowDown:()=>reorder(1),ArrowLeft:()=>nav('l'),ArrowRight:()=>nav('r')}[e.code];if(f){stop();f()}return}
+if(a){const f={KeyF:()=>$('#q').focus(),KeyP:act.props,KeyE:exportJSON,Comma:()=>scale(1/1.15),Period:()=>scale(1.15),KeyH:()=>nav('l'),KeyL:()=>nav('r'),KeyO:act.go,KeyK:()=>nav('u'),KeyJ:()=>nav('d'),KeyV:fold,ArrowUp:()=>reorder(-1),ArrowDown:()=>reorder(1),ArrowLeft:()=>nav('l'),ArrowRight:()=>nav('r')}[e.code];if(f){stop();f()}return}
 if(k==='escape'){menu.hidden=true;t.blur?.();return select(null)}
 if(k==='enter'&&t.dataset.n==='name'){stop();t.blur();return select(cur)}
 if(t.classList.contains('prop')&&k==='backspace'){stop();return edit(()=>find(cur).n.props.splice(t.dataset.i,1))}
