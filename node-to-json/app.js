@@ -113,12 +113,12 @@ const path=x=>x.p?path(find(x.p.id))+' / '+x.n.name:x.n.name;
 const render=()=>{show(`<h3>${T.link}</h3><p class="chips"><button data-col="" aria-pressed="${!linkColor}">${T.any}</button>${colors.map(c=>`<button data-col="${c}" aria-pressed="${c===linkColor}" aria-label="${c}" style="background:${c}">　</button>`).join('')}</p>${list.filter(x=>!linkColor||x.n.color===linkColor).map(x=>`<div class="row"><button data-item data-id="${esc(x.n.id)}" style="border-left:6px solid ${x.n.color}">${esc(path(x))}</button></div>`).join('')}`);dlg.querySelector('[data-item]')?.focus()};render();dlg.onkeydown=arrows;
 dlg.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.col!==undefined){linkColor=d.col;render()}else if(d.id){dlg.close();edit(()=>{const p=n.props[i];if(p.t==='object')p.v=d.id;else if(!p.v.includes(d.id))p.v.push(d.id)})}else if(d.close!==undefined)dlg.close()}}
 function info(body,btn){show(body);dlg.onkeydown=null;if(btn)dlg.querySelector('[data-close]').textContent=btn;dlg.onclick=e=>{if(e.target.dataset.close!==undefined){if(btn)localStorage.setItem('n2j-ok','1');dlg.close()}}}
-function showMenu(x,y){menu.innerHTML=[...(find(cur)?.n.url?['go']:[]),'fold',...(find(cur)?['openProps']:[]),'add',...(find(cur)?.p?['sib']:[]),'del','copy','cut','paste','dup'].map(k=>`<button data-m="${k}">${T[k]}</button>`).join('');menu.hidden=false;menu.style.left=Math.max(0,Math.min(x,innerWidth-menu.offsetWidth-8))+'px';menu.style.top=Math.max(0,Math.min(y,innerHeight-menu.offsetHeight-8))+'px'}
+function showMenu(x,y){menu.innerHTML=[...(find(cur)?.n.url?['go']:[]),'add',...(find(cur)?.p?['sib']:[]),'del','copy','cut','paste','dup','fold',...(find(cur)?['openProps']:[])].map(k=>`<button data-m="${k}">${T[k]}</button>`).join('');menu.hidden=false;menu.style.left=Math.max(0,Math.min(x,innerWidth-menu.offsetWidth-8))+'px';menu.style.top=Math.max(0,Math.min(y,innerHeight-menu.offsetHeight-8))+'px'}
 const help=$('#help');
 function showHelp(){help.innerHTML=`<div><button>← ${T.close}</button><pre>${T.help}</pre></div>`;help.hidden=false;const b=help.querySelector('button');b.onclick=()=>help.hidden=true;b.focus()}
 function editProps(){if(!cur)return;side.classList.remove('closed');(side.querySelector('.prop input')||side.querySelector('[data-n=name]'))?.focus()}
 let last={};
-const act={zin:()=>scale(1.15),zout:()=>scale(1/1.15),zreset:()=>scale(0),new:()=>sure()&&load(mk('root'),null),open:openDialog,save,export:exportJSON,
+const act={full:()=>$('#full').setAttribute('aria-pressed',document.body.classList.toggle('full')),zin:()=>scale(1.15),zout:()=>scale(1/1.15),zreset:()=>scale(0),new:()=>sure()&&load(mk('root'),null),open:openDialog,save,export:exportJSON,
 menu:()=>showMenu(16,innerHeight),go:()=>openUrl(find(cur)?.n),fold,props:()=>side.classList.toggle('closed'),help:showHelp,
 add:()=>add(),sib:()=>add(true),openProps:editProps,del:remove,copy,cut:()=>{copy();remove()},paste,dup};
 document.addEventListener('click',e=>{const d=(e.target.closest('[data-a],[data-m]')||e.target).dataset;if(!d.m)menu.hidden=true;if(d.a){e.stopPropagation();act[d.a]()}if(d.m){menu.hidden=true;act[d.m]()}});
@@ -143,7 +143,7 @@ if(e.key==='Escape'&&(!help.hidden||!menu.hidden)){e.preventDefault();help.hidde
 if(!help.hidden)return;
 if(e.key==='F2'){e.preventDefault();return editProps()}const c=e.ctrlKey||e.metaKey,a=e.altKey,k=e.key.toLowerCase(),t=e.target,stop=()=>e.preventDefault();
 if(c&&k==='s'){stop();return save()}if(c&&k==='o'){stop();return openDialog()}
-if(a){const f={KeyF:()=>$('#q').focus(),KeyP:act.props,KeyE:exportJSON,Comma:()=>scale(1/1.15),Period:()=>scale(1.15),Digit0:()=>scale(0),Numpad0:()=>scale(0),KeyH:()=>nav('l'),KeyL:()=>nav('r'),KeyO:act.go,KeyK:()=>nav('u'),KeyJ:()=>nav('d'),KeyV:fold,ArrowUp:()=>reorder(-1),ArrowDown:()=>reorder(1),ArrowLeft:()=>nav('l'),ArrowRight:()=>nav('r')}[e.code];if(f){stop();f()}return}
+if(a){const f={KeyF:()=>{if(document.body.classList.contains('full'))act.full();$('#q').focus()},KeyP:act.props,KeyE:exportJSON,Comma:()=>scale(1/1.15),Period:()=>scale(1.15),Digit0:()=>scale(0),Numpad0:()=>scale(0),KeyH:()=>nav('l'),KeyL:()=>nav('r'),KeyO:act.go,KeyK:()=>nav('u'),KeyJ:()=>nav('d'),KeyV:fold,ArrowUp:()=>reorder(-1),ArrowDown:()=>reorder(1),ArrowLeft:()=>nav('l'),ArrowRight:()=>nav('r')}[e.code];if(f){stop();f()}return}
 if(k==='escape'){menu.hidden=true;t.blur?.();return select(null)}
 if(k==='enter'&&t.dataset.n==='name'){stop();t.blur();return select(cur)}
 if(t.classList.contains('prop')&&k==='backspace'){stop();return edit(()=>find(cur).n.props.splice(t.dataset.i,1))}
