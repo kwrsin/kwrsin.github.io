@@ -10,7 +10,7 @@ F2・ダブルクリック プロパティ編集
 Alt+E エクスポート
 Ctrl+S 保存 / Ctrl+O 開く
 Alt+< > 縮小・拡大 / Ctrl+U 中央表示
-Alt+F 検索 (Enterで次へ) / Alt+P プロパティ
+Alt+F 検索 (Enterで次へ) / Alt+I プロパティ
 Esc 選択解除 / Ctrl+Z, Ctrl+Shift+Z 元に戻す・やり直し
 Ctrl・Shift+クリック 複数選択
 開く画面: Ctrl+N/P または矢印、Enter
@@ -29,7 +29,7 @@ F2 / double-click edit properties
 Alt+E export
 Ctrl+S save / Ctrl+O open
 Alt+< > zoom / Ctrl+U center
-Alt+F search (Enter: next) / Alt+P properties
+Alt+F search (Enter: next) / Alt+I properties
 Esc deselect / Ctrl+Z, Ctrl+Shift+Z undo, redo
 Ctrl/Shift+click multi-select
 Open dialog: Ctrl+N/P or arrows, Enter
@@ -61,7 +61,7 @@ function store(){try{localStorage.setItem('n2j:p:'+pid,serialize());localStorage
 function draw(panel=true){const f=document.activeElement?.dataset?.id;tree.innerHTML=html(root);if(f)tree.querySelector(`[data-id="${CSS.escape(f)}"]`)?.focus({preventScroll:true});if(panel)drawSide();if(dirty)store();title()}
 const TYPES=['string','number','boolean','path','object','array'];
 const init=t=>({number:0,boolean:false,object:'',array:[]})[t]??'';
-const closeBtn=()=>`<div class="ph"><button data-x aria-label="${T.close}" title="Alt+P">✕</button></div>`;
+const closeBtn=()=>`<div class="ph"><button data-x aria-label="${T.close}" title="Alt+I">✕</button></div>`;
 function drawSide(){const n=find(cur)?.n;if(!n){side.innerHTML=closeBtn()+`<p>${T.none}</p>`;return}
 const nodes=all().map(x=>x.n),label=id=>esc(nodes.find(m=>m.id===id)?.name??T.broken),opts=v=>`<option value="">${T.link}</option>`+nodes.map(m=>`<option value="${esc(m.id)}"${m.id===v?' selected':''}>${esc(m.name)}</option>`).join('');
 const val=p=>p.t==='boolean'?`<label class="v"><input type="checkbox" data-k="v"${p.v?' checked':''}> ${p.v}</label>`:p.t==='object'||p.t==='array'?[].concat(p.v||[]).map((id,j)=>`<button class="v" data-unlink="${j}">${label(id)} ✕</button>`).join('')+`<button class="v" data-link>＋ ${T.link}</button>`:`<input class="v" data-k="v" type="${p.t==='number'?'number':'text'}" step="any" value="${esc(p.v)}">`;
@@ -113,7 +113,7 @@ const path=x=>x.p?path(find(x.p.id))+' / '+x.n.name:x.n.name;
 const render=()=>{show(`<h3>${T.link}</h3><p class="chips"><button data-col="" aria-pressed="${!linkColor}">${T.any}</button>${colors.map(c=>`<button data-col="${c}" aria-pressed="${c===linkColor}" aria-label="${c}" style="background:${c}">　</button>`).join('')}</p>${list.filter(x=>!linkColor||x.n.color===linkColor).map(x=>`<div class="row"><button data-item data-id="${esc(x.n.id)}" style="border-left:6px solid ${x.n.color}">${esc(path(x))}</button></div>`).join('')}`);dlg.querySelector('[data-item]')?.focus()};render();dlg.onkeydown=arrows;
 dlg.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.col!==undefined){linkColor=d.col;render()}else if(d.id){dlg.close();edit(()=>{const p=n.props[i];if(p.t==='object')p.v=d.id;else if(!p.v.includes(d.id))p.v.push(d.id)})}else if(d.close!==undefined)dlg.close()}}
 function info(body,btn){show(body);dlg.onkeydown=null;if(btn)dlg.querySelector('[data-close]').textContent=btn;dlg.onclick=e=>{if(e.target.dataset.close!==undefined){if(btn)localStorage.setItem('n2j-ok','1');dlg.close()}}}
-function showMenu(x,y){menu.innerHTML=[...(find(cur)?.n.url?['go']:[]),'add',...(find(cur)?.p?['sib']:[]),'del','copy','cut','paste','dup','fold',...(find(cur)?['openProps']:[])].map(k=>`<button data-m="${k}">${T[k]}</button>`).join('');menu.hidden=false;menu.style.left=Math.max(0,Math.min(x,innerWidth-menu.offsetWidth-8))+'px';menu.style.top=Math.max(0,Math.min(y,innerHeight-menu.offsetHeight-8))+'px'}
+function showMenu(x,y){menu.innerHTML=['add',...(find(cur)?.p?['sib']:[]),'del','copy','cut','paste','dup','fold',...(find(cur)?.n.url?['go']:[]),...(find(cur)?['openProps']:[])].map(k=>`<button data-m="${k}">${T[k]}</button>`).join('');menu.hidden=false;menu.style.left=Math.max(0,Math.min(x,innerWidth-menu.offsetWidth-8))+'px';menu.style.top=Math.max(0,Math.min(y,innerHeight-menu.offsetHeight-8))+'px'}
 const help=$('#help');
 function showHelp(){help.innerHTML=`<div><button>← ${T.close}</button><pre>${T.help}</pre></div>`;help.hidden=false;const b=help.querySelector('button');b.onclick=()=>help.hidden=true;b.focus()}
 function editProps(){if(!cur)return;side.classList.remove('closed');(side.querySelector('.prop input')||side.querySelector('[data-n=name]'))?.focus()}
@@ -143,7 +143,7 @@ if(e.key==='Escape'&&(!help.hidden||!menu.hidden)){e.preventDefault();help.hidde
 if(!help.hidden)return;
 if(e.key==='F2'){e.preventDefault();return editProps()}const c=e.ctrlKey||e.metaKey,a=e.altKey,k=e.key.toLowerCase(),t=e.target,stop=()=>e.preventDefault();
 if(c&&k==='s'){stop();return save()}if(c&&k==='o'){stop();return openDialog()}
-if(a){const f={KeyF:()=>{if(document.body.classList.contains('full'))act.full();$('#q').focus()},KeyP:act.props,KeyE:exportJSON,Comma:()=>scale(1/1.15),Period:()=>scale(1.15),Digit0:()=>scale(0),Numpad0:()=>scale(0),KeyH:()=>nav('l'),KeyL:()=>nav('r'),KeyO:act.go,KeyK:()=>nav('u'),KeyJ:()=>nav('d'),KeyV:fold,ArrowUp:()=>reorder(-1),ArrowDown:()=>reorder(1),ArrowLeft:()=>nav('l'),ArrowRight:()=>nav('r')}[e.code];if(f){stop();f()}return}
+if(a){const f={KeyF:()=>{if(document.body.classList.contains('full'))act.full();$('#q').focus()},KeyI:act.props,KeyE:exportJSON,Comma:()=>scale(1/1.15),Period:()=>scale(1.15),Digit0:()=>scale(0),Numpad0:()=>scale(0),KeyH:()=>nav('l'),KeyL:()=>nav('r'),KeyO:act.go,KeyK:()=>nav('u'),KeyJ:()=>nav('d'),KeyV:fold,ArrowUp:()=>reorder(-1),ArrowDown:()=>reorder(1),ArrowLeft:()=>nav('l'),ArrowRight:()=>nav('r')}[e.code];if(f){stop();f()}return}
 if(k==='escape'){menu.hidden=true;t.blur?.();return select(null)}
 if(k==='enter'&&t.dataset.n==='name'){stop();t.blur();return select(cur)}
 if(t.classList.contains('prop')&&k==='backspace'){stop();return edit(()=>find(cur).n.props.splice(t.dataset.i,1))}
