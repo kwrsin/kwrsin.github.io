@@ -69,7 +69,7 @@ side.onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=find(cu
 /* ノード操作 */
 function openUrl(n){const s=String(n?.url||'').trim();if(!s)return;try{const u=new URL(/^[a-z][a-z\d+.-]*:(?!\d)/i.test(s)?s:'https://'+s);if(!['http:','https:','mailto:'].includes(u.protocol))throw 0;window.open(u.href,'_blank','noopener')}catch{alert(T.badUrl)}}
 function fold(){const n=find(cur)?.n;if(n?.children.length){n.open=!n.open;draw(false)}}
-function add(sibling){const x=find(cur)||{n:root,p:null},c=mk(),into=sibling&&x.p?x.p:x.n;edit(()=>{into.open=true;into.children.splice(sibling&&x.p?into.children.indexOf(x.n)+1:into.children.length,0,c)});select(c.id)}
+function add(sibling){const x=find(cur)||{n:root,p:null},c=mk(),into=sibling&&x.p?x.p:x.n;edit(()=>{into.open=true;into.children.splice(sibling&&x.p?into.children.indexOf(x.n)+1:into.children.length,0,c)});select(c.id);side.classList.remove('closed');const f=side.querySelector('[data-n=name]');f.focus();f.select()}
 function remove(){edit(()=>tops().forEach(x=>{if(x.p)x.p.children.splice(x.p.children.indexOf(x.n),1)}));sel.clear();cur=null;draw()}
 const copy=()=>{clip=tops().map(x=>JSON.stringify(x.n))};
 function clone(s){const n=JSON.parse(s),m=new Map,l=all(n);l.forEach(({n})=>{const id=crypto.randomUUID();m.set(n.id,id);n.id=id});l.forEach(({n})=>n.props.forEach(p=>{if(p.t==='object')p.v=m.get(p.v)||p.v;if(p.t==='array')p.v=p.v.map(v=>m.get(v)||v)}));return n}
@@ -139,6 +139,7 @@ if(e.key==='F2'){e.preventDefault();return editProps()}const c=e.ctrlKey||e.meta
 if(c&&k==='s'){stop();return save()}if(c&&k==='o'){stop();return openDialog()}
 if(a){const f={KeyF:()=>$('#q').focus(),KeyP:act.props,KeyE:exportJSON,KeyI:act.import,Comma:()=>scale(1/1.15),Period:()=>scale(1.15),KeyH:()=>nav('l'),KeyL:()=>nav('r'),KeyO:act.go,KeyK:()=>nav('u'),KeyJ:()=>nav('d'),KeyV:fold,ArrowUp:()=>reorder(-1),ArrowDown:()=>reorder(1),ArrowLeft:()=>nav('l'),ArrowRight:()=>nav('r')}[e.code];if(f){stop();f()}return}
 if(k==='escape'){menu.hidden=true;t.blur?.();return select(null)}
+if(k==='enter'&&t.dataset.n==='name'){stop();t.blur();return select(cur)}
 if(t.classList.contains('prop')&&k==='backspace'){stop();return edit(()=>find(cur).n.props.splice(t.dataset.i,1))}
 if(!(t===document.body||tree.contains(t)))return;
 if(c){const f={c:copy,x:act.cut,v:paste,d:dup,u:center,z:()=>e.shiftKey?hist(redo,undo):hist(undo,redo)}[k];if(f){stop();f()}return}
