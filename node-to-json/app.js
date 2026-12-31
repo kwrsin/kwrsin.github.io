@@ -19,6 +19,7 @@ Ctrl・Shift+クリック 複数選択
 編集内容はブラウザ内に自動保存します。Ctrl+Sはファイルをダウンロードします。
 Alt+[ / Alt+] 移動履歴を戻る・進む
 Alt+0 拡大率をリセット
+Alt+T 樹形図型・同心円型の切り替え
 Alt+* フルスクリーン On/Off
 配列・オブジェクトは、参照先のノードを作ってからリンクします。
 外部ライブラリは使用していません。`},
@@ -41,6 +42,7 @@ Open dialog: Ctrl+N/P or arrows, Enter
 Edits are saved in this browser. Ctrl+S downloads a file.
 Alt+[ / Alt+] back / forward in node history
 Alt+0 reset zoom
+Alt+T switch tree / radial layout
 Alt+* full screen on/off
 For arrays and objects, create the target node first, then link it.
 No third-party libraries.`}};
@@ -61,14 +63,31 @@ const record=id=>{if(!id||trail[pos]===id)return;trail=[...trail.slice(0,pos+1),
 function travel(d){let i=pos+d;while(trail[i]&&(!find(trail[i])||trail[i]===cur))i+=d;const t=trail[i]&&find(trail[i]);if(!t)return;pos=i;for(let p=t.p;p;p=find(p.id).p)p.open=true;select(t.n.id,false,true)}
 function select(id,multi,skip){if(multi){sel.has(id)?sel.delete(id):sel.add(id);cur=sel.has(id)?id:[...sel].pop()||null}else{sel=new Set(id?[id]:[]);cur=id}if(!skip)record(cur);draw();const e=id&&tree.querySelector(`[data-id="${CSS.escape(id)}"]`);if(e){e.focus({preventScroll:true});e.scrollIntoView({block:'nearest',inline:'nearest'})}}
 function imgSrc(s){s=String(s||'').trim();if(!s)return'';if(/^data:image\//i.test(s))return s;try{const u=new URL(/^[a-z][a-z\d+.-]*:(?!\d)/i.test(s)?s:'https://'+s);return/^https?:$/.test(u.protocol)?u.href:''}catch{return''}}
-function html(n){const src=imgSrc(n.img),pic=src?`<img src="${esc(src)}" alt="" referrerpolicy="no-referrer">`:'';return `<div class="br"><div class="node${sel.has(n.id)?' sel':''}${query&&match(n)?' hit':''}" tabindex="0" draggable="true" data-id="${esc(n.id)}" style="--c:${esc(n.color)}">${pic}<div class="t"><span>${esc(n.name)}</span>${n.url?'<button tabindex="-1" data-link title="URL">📎</button>':''}${n.children.length?`<button tabindex="-1" data-fold>${n.open?'−':'+'+n.children.length}</button>`:''}</div></div>${n.open&&n.children.length?`<div class="kids">${n.children.map(html).join('')}</div>`:''}</div>`}
+let layout=localStorage.getItem('n2j:layout')==='radial'?'radial':'tree';
+/* 同心円配置: 角度は葉の数に比例、半径はノードが重ならない大きさに広げる */
+function drawRadial(){const items=[],leaves=n=>n.open&&n.children.length?n.children.reduce((s,c)=>s+leaves(c),0):1;
+(function walk(n,from,to,d,p){const it={n,p,d,a:(from+to)/2};items.push(it);if(!n.open)return;let s=from;const total=leaves(n);n.children.forEach(c=>{const e=s+(to-from)*leaves(c)/total;walk(c,s,e,d+1,it);s=e})})(root,-Math.PI/2,Math.PI*1.5,0,null);
+tree.innerHTML=`<div class="map"><svg></svg>${items.map(i=>html(i.n,true)).join('')}</div>`;
+const map=tree.firstChild;items.forEach((it,i)=>{it.el=map.children[i+1];it.w=it.el.offsetWidth;it.h=it.el.offsetHeight;it.s=Math.hypot(it.w,it.h)});
+const radius=[0];for(let d=1;;d++){const ring=items.filter(i=>i.d===d);if(!ring.length)break;let r=radius[d-1]+Math.max(...ring.map(i=>i.s))/2+Math.max(...items.filter(i=>i.d===d-1).map(i=>i.s))/2+40;
+if(ring.length>1)ring.forEach((x,i)=>{const y=ring[(i+1)%ring.length],gap=(y.a-x.a+Math.PI*2)%(Math.PI*2);r=Math.max(r,((x.s+y.s)/2+12)/(2*Math.sin(Math.min(gap,Math.PI)/2)))});radius[d]=r}
+items.forEach(i=>{i.x=radius[i.d]*Math.cos(i.a);i.y=radius[i.d]*Math.sin(i.a)});
+const x0=Math.min(...items.map(i=>i.x-i.w/2)),y0=Math.min(...items.map(i=>i.y-i.h/2)),W=Math.max(...items.map(i=>i.x+i.w/2))-x0,H=Math.max(...items.map(i=>i.y+i.h/2))-y0;
+map.style.width=W+'px';map.style.height=H+'px';items.forEach(i=>{i.el.style.left=i.x-i.w/2-x0+'px';i.el.style.top=i.y-i.h/2-y0+'px'});items[0].el.classList.add('top');
+const svg=map.firstChild;svg.setAttribute('width',W);svg.setAttribute('height',H);
+svg.innerHTML=items.slice(1).map(i=>{const p=i.p,m=(radius[p.d]+radius[i.d])/2,pt=(x,y)=>(x-x0)+' '+(y-y0),c1=p.d?pt(m*Math.cos(p.a),m*Math.sin(p.a)):pt(0,0);return `<path d="M${pt(p.x,p.y)}C${c1} ${pt(m*Math.cos(i.a),m*Math.sin(i.a))} ${pt(i.x,i.y)}" stroke="${esc(i.n.color)}"/>`}).join('')}
+function setLayout(v){layout=v;try{localStorage.setItem('n2j:layout',v)}catch{}tree.innerHTML='';draw(false);document.querySelectorAll('[data-layout]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.layout===v));tree.querySelector('.node.sel')?.focus({preventScroll:true});center()}
+/* 同心円型では画面上の位置で上下左右を決める */
+function spatial(d){const me=tree.querySelector('.node.sel[data-id="'+CSS.escape(cur)+'"]');if(!me)return;const mid=e=>{const r=e.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]},[x,y]=mid(me);let best,score=Infinity;
+tree.querySelectorAll('.node').forEach(e=>{if(e===me)return;const[a,b]=mid(e),dx=a-x,dy=b-y,main={l:-dx,r:dx,u:-dy,d:dy}[d],side=Math.abs(d==='l'||d==='r'?dy:dx);if(main>1&&main+side*2<score){score=main+side*2;best=e}});if(best)select(best.dataset.id)}
+function html(n,flat){const src=imgSrc(n.img),pic=src?`<img src="${esc(src)}" alt="" referrerpolicy="no-referrer">`:'';const card=`<div class="node${sel.has(n.id)?' sel':''}${query&&match(n)?' hit':''}" tabindex="0" draggable="true" data-id="${esc(n.id)}" style="--c:${esc(n.color)}">${pic}<div class="t"><span>${esc(n.name)}</span>${n.url?'<button tabindex="-1" data-link title="URL">📎</button>':''}${n.children.length?`<button tabindex="-1" data-fold>${n.open?'−':'+'+n.children.length}</button>`:''}</div></div>`;if(flat)return card;return `<div class="br">${card}${n.open&&n.children.length?`<div class="kids">${n.children.map(c=>html(c)).join('')}</div>`:''}</div>`}
 const serialize=()=>JSON.stringify({app:'node-to-json',version:1,root},null,2);
 const title=()=>document.title=(dirty?'● ':'')+(root.name==='root'?(lang==='ja'?'Node to JSON - ツリー編集でJSONを作成':'Node to JSON - Visual JSON tree editor'):root.name+' - Node to JSON');
 const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const index=()=>jget('n2j:index',[]);
 let warned=false;
 function store(){try{localStorage.setItem('n2j:p:'+pid,serialize());localStorage.setItem('n2j:index',JSON.stringify([{id:pid,name:root.name,t:Date.now()},...index().filter(x=>x.id!==pid)]));localStorage.setItem('n2j:last',pid);dirty=false;warned=false}catch{dirty=true;if(!warned){warned=true;alert(T.full)}}}
-function draw(panel=true){const f=document.activeElement?.dataset?.id;tree.innerHTML=html(root);if(f)tree.querySelector(`[data-id="${CSS.escape(f)}"]`)?.focus({preventScroll:true});if(panel)drawSide();if(dirty)store();title()}
+function draw(panel=true){const f=document.activeElement?.dataset?.id;const radial=layout==='radial',anchor=()=>tree.querySelector(`[data-id="${CSS.escape(root.id)}"]`)?.getBoundingClientRect(),before=radial&&anchor();tree.classList.toggle('radial',radial);if(radial)drawRadial();else tree.innerHTML=html(root);if(before){const after=anchor();view.scrollBy(after.x-before.x,after.y-before.y)}if(f)tree.querySelector(`[data-id="${CSS.escape(f)}"]`)?.focus({preventScroll:true});if(panel)drawSide();if(dirty)store();title()}
 const TYPES=['string','number','boolean','path','object','array'];
 const init=t=>({number:0,boolean:false,object:'',array:[]})[t]??'';
 const closeBtn=()=>`<div class="ph"><button data-x aria-label="${T.close}" title="Alt+I">✕</button></div>`;
@@ -90,7 +109,7 @@ const copy=()=>{clip=tops().map(x=>JSON.stringify(x.n))};
 function clone(s){const n=JSON.parse(s),m=new Map,l=all(n);l.forEach(({n})=>{const id=crypto.randomUUID();m.set(n.id,id);n.id=id});l.forEach(({n})=>n.props.forEach(p=>{if(p.t==='object')p.v=m.get(p.v)||p.v;if(p.t==='array')p.v=p.v.map(v=>m.get(v)||v)}));return n}
 function paste(){const to=find(cur)?.n||root;edit(()=>{to.open=true;clip.forEach(s=>to.children.push(clone(s)))})}
 function dup(){edit(()=>tops().forEach(x=>{if(x.p)x.p.children.splice(x.p.children.indexOf(x.n)+1,0,clone(JSON.stringify(x.n)))}))}
-function nav(d){const x=find(cur);if(!x)return select(root.id);const s=x.p?.children,i=s?.indexOf(x.n);if(d==='l'&&x.p)select(x.p.id);if(d==='r'&&x.n.children.length){if(!x.n.open){x.n.open=true}select(x.n.children[0].id)}if((d==='u'||d==='d')&&s){const m=s[i+(d==='u'?-1:1)];if(m)select(m.id)}}
+function nav(d){const x=find(cur);if(!x)return select(root.id);if(layout==='radial')return spatial(d);const s=x.p?.children,i=s?.indexOf(x.n);if(d==='l'&&x.p)select(x.p.id);if(d==='r'&&x.n.children.length){if(!x.n.open){x.n.open=true}select(x.n.children[0].id)}if((d==='u'||d==='d')&&s){const m=s[i+(d==='u'?-1:1)];if(m)select(m.id)}}
 function reorder(d){const x=find(cur);if(!x?.p)return;const s=x.p.children,i=s.indexOf(x.n),j=i+d;if(s[j])edit(()=>[s[i],s[j]]=[s[j],s[i]])}
 /* 検索 */
 const match=n=>[n.name,n.url,...n.props.flatMap(p=>[p.n,Array.isArray(p.v)?'':p.v])].join('\n').toLowerCase().includes(query);
@@ -144,7 +163,7 @@ const help=$('#help');
 function showHelp(){help.innerHTML=`<div><button>← ${T.close}</button><pre>${T.help}</pre><hr><p>${T.credit}</p></div>`;help.hidden=false;const b=help.querySelector('button');b.onclick=()=>help.hidden=true;b.focus()}
 function editProps(){if(!cur)return;side.classList.remove('closed');(side.querySelector('.prop input')||side.querySelector('[data-n=name]'))?.focus()}
 let last={};
-const act={find:toggleFind,full:()=>$('#full').setAttribute('aria-pressed',document.body.classList.toggle('full')),zin:()=>scale(1.15),zout:()=>scale(1/1.15),zreset:()=>scale(0),new:()=>sure()&&load(mk('root'),null),open:openDialog,save,export:exportJSON,
+const act={tree:()=>setLayout('tree'),radial:()=>setLayout('radial'),find:toggleFind,full:()=>$('#full').setAttribute('aria-pressed',document.body.classList.toggle('full')),zin:()=>scale(1.15),zout:()=>scale(1/1.15),zreset:()=>scale(0),new:()=>sure()&&load(mk('root'),null),open:openDialog,save,export:exportJSON,
 menu:()=>showMenu(16,innerHeight),go:()=>openUrl(find(cur)?.n),fold,props:()=>side.classList.toggle('closed'),help:showHelp,
 add:()=>add(),sib:()=>add(true),openProps:editProps,del:remove,copy,cut:()=>{copy();remove()},paste,dup};
 document.addEventListener('click',e=>{const d=(e.target.closest('[data-a],[data-m]')||e.target).dataset;if(!d.m)menu.hidden=true;if(d.a){e.stopPropagation();act[d.a]()}if(d.m){menu.hidden=true;act[d.m]()}});
@@ -178,7 +197,7 @@ if(e.key==='F2'){e.preventDefault();return editProps()}const c=e.ctrlKey||e.meta
 if(c&&k==='s'){stop();return save()}if(c&&k==='o'){stop();return openDialog()}
 if(a&&(k==='*'||e.code==='NumpadMultiply'||e.shiftKey&&(e.code==='Digit8'||e.code==='Quote'))){stop();return toggleFullscreen()}
 if(a){const br={'[':-1,'“':-1,'「':-1,']':1,'‘':1,'」':1}[e.key]??{BracketLeft:-1,BracketRight:1}[e.code];if(br){stop();return travel(br)}}
-if(a){const f={KeyI:act.props,KeyE:exportJSON,Comma:()=>scale(1/1.15),Period:()=>scale(1.15),Digit0:()=>scale(0),Numpad0:()=>scale(0),KeyH:()=>nav('l'),KeyL:()=>nav('r'),KeyO:act.go,KeyK:()=>nav('u'),KeyJ:()=>nav('d'),KeyV:fold,ArrowUp:()=>reorder(-1),ArrowDown:()=>reorder(1),ArrowLeft:()=>nav('l'),ArrowRight:()=>nav('r')}[e.code];if(f){stop();f()}return}
+if(a){const f={KeyI:act.props,KeyE:exportJSON,Comma:()=>scale(1/1.15),Period:()=>scale(1.15),Digit0:()=>scale(0),KeyT:()=>setLayout(layout==='tree'?'radial':'tree'),Numpad0:()=>scale(0),KeyH:()=>nav('l'),KeyL:()=>nav('r'),KeyO:act.go,KeyK:()=>nav('u'),KeyJ:()=>nav('d'),KeyV:fold,ArrowUp:()=>reorder(-1),ArrowDown:()=>reorder(1),ArrowLeft:()=>nav('l'),ArrowRight:()=>nav('r')}[e.code];if(f){stop();f()}return}
 if(k==='escape'){menu.hidden=true;t.blur?.();return select(null)}
 if(k==='enter'&&t.dataset.n==='name'){stop();t.blur();return select(cur)}
 if(t.classList.contains('prop')&&k==='backspace'){stop();return edit(()=>find(cur).n.props.splice(t.dataset.i,1))}
@@ -193,5 +212,6 @@ if(innerWidth<700)side.classList.add('closed');
 {const id=localStorage.getItem('n2j:last'),d=id&&jget('n2j:p:'+id);try{load(d?norm(d.root):root,d?id:null)}catch{load(root)}}
 addEventListener('pagehide',()=>document.activeElement?.blur?.());
 setTimeout(()=>{const s=$('#splash');s.classList.add('out');setTimeout(()=>s.remove(),300);startup()},900);
+document.querySelectorAll('[data-layout]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.layout===layout));
 function startup(){if(!localStorage.getItem('n2j-ok'))info(`<p>${T.disc}</p>`,T.ok)}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
