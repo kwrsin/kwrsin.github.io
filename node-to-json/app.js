@@ -1,6 +1,6 @@
 'use strict';
 const L={
-ja:{go:'開く (Alt+O)',credit:'kwrsin + Claude (Anthropic) による共同作成',img:'画像URL',delImg:'画像を削除',badUrl:'開けないURLです',delUrl:'URLを削除',fold:'折りたたみ (Alt+V)',new:'新規',open:'開く',save:'保存',export:'エクスポート',props:'プロパティ',search:'検索 (Alt+F)',add:'子ノード作成',sib:'兄弟ノード作成',openProps:'プロパティーを開く',del:'ノードを削除',copy:'コピー',cut:'切り取り',paste:'貼り付け',dup:'複製',color:'色',name:'キー名',addP:'プロパティ追加',link:'リンク追加…',broken:'(切れたリンク)',none:'ノードを選択してください',recent:'ブラウザ内のプロジェクト',pick:'ファイルを読み込む…',any:'すべて',delProj:'このプロジェクトをブラウザから削除しますか？',full:'ブラウザに保存できません。Ctrl+Sでファイルに保存してください。',last:'前回のファイルを開く',close:'閉じる',discard:'未保存の変更を破棄しますか？',bad:'読み込めないファイルです',saved:'保存しました',ok:'同意して始める',disc:'本ソフトは無保証です。データの損失などについて作者は責任を負いません。重要なデータはバックアップしてください。',help:`Tab 子ノード / Enter 兄弟ノード
+ja:{go:'開く (Alt+O)',credit:'kwrsin + Claude (Anthropic) による共同作成',img:'画像URL',delImg:'画像を削除',badUrl:'開けないURLです',delUrl:'URLを削除',fold:'折りたたみ (Alt+V)',new:'新規',open:'開く',save:'保存',export:'エクスポート',props:'プロパティ',search:'検索',find:'検索',node:'ノードを検索:',jumps:'最近の移動先',noHit:'該当なし',add:'子ノード作成',sib:'兄弟ノード作成',openProps:'プロパティーを開く',del:'ノードを削除',copy:'コピー',cut:'切り取り',paste:'貼り付け',dup:'複製',color:'色',name:'キー名',addP:'プロパティ追加',link:'リンク追加…',broken:'(切れたリンク)',none:'ノードを選択してください',recent:'ブラウザ内のプロジェクト',pick:'ファイルを読み込む…',any:'すべて',delProj:'このプロジェクトをブラウザから削除しますか？',full:'ブラウザに保存できません。Ctrl+Sでファイルに保存してください。',last:'前回のファイルを開く',close:'閉じる',discard:'未保存の変更を破棄しますか？',bad:'読み込めないファイルです',saved:'保存しました',ok:'同意して始める',disc:'本ソフトは無保証です。データの損失などについて作者は責任を負いません。重要なデータはバックアップしてください。',help:`Tab 子ノード / Enter 兄弟ノード
 矢印・Alt+H J K L 移動
 Alt+O URLを開く / Alt+V 折りたたみ
 Alt+↑↓ 順番入れ替え
@@ -10,7 +10,8 @@ F2・ダブルクリック プロパティ編集
 Alt+E エクスポート
 Ctrl+S 保存 / Ctrl+O 開く
 Alt+< > 縮小・拡大 / Ctrl+U 中央表示
-Alt+F 検索 (Enterで次へ) / Alt+I プロパティ
+Alt+F 検索の開閉 (Ctrl+↑↓で選択、Enterで移動)
+ / Alt+I プロパティ
 Esc 選択解除 / Ctrl+Z, Ctrl+Shift+Z 元に戻す・やり直し
 Ctrl・Shift+クリック 複数選択
 開く画面: Ctrl+N/P または矢印、Enter
@@ -20,7 +21,7 @@ Alt+0 拡大率をリセット
 Alt+* フルスクリーン On/Off
 配列・オブジェクトは、参照先のノードを作ってからリンクします。
 外部ライブラリは使用していません。`},
-en:{go:'Open link (Alt+O)',credit:'Co-created by kwrsin + Claude (Anthropic)',img:'Image URL',delImg:'Remove image',badUrl:'Cannot open this URL',delUrl:'Remove URL',fold:'Fold (Alt+V)',new:'New',open:'Open',save:'Save',export:'Export',props:'Properties',search:'Search (Alt+F)',add:'Add child node',sib:'Add sibling node',openProps:'Open properties',del:'Delete node',copy:'Copy',cut:'Cut',paste:'Paste',dup:'Duplicate',color:'Color',name:'Key name',addP:'Add property',link:'Add link…',broken:'(broken link)',none:'Select a node',recent:'Projects in this browser',pick:'Load a file…',any:'All',delProj:'Delete this project from the browser?',full:'Cannot save in the browser. Press Ctrl+S to save a file.',last:'Reopen last file',close:'Close',discard:'Discard unsaved changes?',bad:'Cannot read this file',saved:'Saved',ok:'Agree and start',disc:'Provided without warranty. The author is not liable for data loss. Back up important data.',help:`Tab child / Enter sibling
+en:{go:'Open link (Alt+O)',credit:'Co-created by kwrsin + Claude (Anthropic)',img:'Image URL',delImg:'Remove image',badUrl:'Cannot open this URL',delUrl:'Remove URL',fold:'Fold (Alt+V)',new:'New',open:'Open',save:'Save',export:'Export',props:'Properties',search:'Search',find:'Search',node:'Search node:',jumps:'Recent jumps',noHit:'No matches',add:'Add child node',sib:'Add sibling node',openProps:'Open properties',del:'Delete node',copy:'Copy',cut:'Cut',paste:'Paste',dup:'Duplicate',color:'Color',name:'Key name',addP:'Add property',link:'Add link…',broken:'(broken link)',none:'Select a node',recent:'Projects in this browser',pick:'Load a file…',any:'All',delProj:'Delete this project from the browser?',full:'Cannot save in the browser. Press Ctrl+S to save a file.',last:'Reopen last file',close:'Close',discard:'Discard unsaved changes?',bad:'Cannot read this file',saved:'Saved',ok:'Agree and start',disc:'Provided without warranty. The author is not liable for data loss. Back up important data.',help:`Tab child / Enter sibling
 Arrows, Alt+H J K L move
 Alt+O open URL / Alt+V fold
 Alt+Up/Down reorder
@@ -30,7 +31,8 @@ F2 / double-click edit properties
 Alt+E export
 Ctrl+S save / Ctrl+O open
 Alt+< > zoom / Ctrl+U center
-Alt+F search (Enter: next) / Alt+I properties
+Alt+F toggle search (Ctrl+Up/Down, Enter)
+ / Alt+I properties
 Esc deselect / Ctrl+Z, Ctrl+Shift+Z undo, redo
 Ctrl/Shift+click multi-select
 Open dialog: Ctrl+N/P or arrows, Enter
@@ -56,7 +58,7 @@ function select(id,multi){if(multi){sel.has(id)?sel.delete(id):sel.add(id);cur=s
 function imgSrc(s){s=String(s||'').trim();if(!s)return'';if(/^data:image\//i.test(s))return s;try{const u=new URL(/^[a-z][a-z\d+.-]*:(?!\d)/i.test(s)?s:'https://'+s);return/^https?:$/.test(u.protocol)?u.href:''}catch{return''}}
 function html(n){const src=imgSrc(n.img),pic=src?`<img src="${esc(src)}" alt="" referrerpolicy="no-referrer">`:'';return `<div class="br"><div class="node${sel.has(n.id)?' sel':''}${query&&match(n)?' hit':''}" tabindex="0" draggable="true" data-id="${esc(n.id)}" style="--c:${esc(n.color)}">${pic}<div class="t"><span>${esc(n.name)}</span>${n.url?'<button tabindex="-1" data-link title="URL">📎</button>':''}${n.children.length?`<button tabindex="-1" data-fold>${n.open?'−':'+'+n.children.length}</button>`:''}</div></div>${n.open&&n.children.length?`<div class="kids">${n.children.map(html).join('')}</div>`:''}</div>`}
 const serialize=()=>JSON.stringify({app:'node-to-json',version:1,root},null,2);
-const title=()=>document.title=(dirty?'● ':'')+root.name+' - Node to JSON';
+const title=()=>document.title=(dirty?'● ':'')+(root.name==='root'?(lang==='ja'?'Node to JSON - ツリー編集でJSONを作成':'Node to JSON - Visual JSON tree editor'):root.name+' - Node to JSON');
 const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const index=()=>jget('n2j:index',[]);
 let warned=false;
@@ -87,8 +89,24 @@ function nav(d){const x=find(cur);if(!x)return select(root.id);const s=x.p?.chil
 function reorder(d){const x=find(cur);if(!x?.p)return;const s=x.p.children,i=s.indexOf(x.n),j=i+d;if(s[j])edit(()=>[s[i],s[j]]=[s[j],s[i]])}
 /* 検索 */
 const match=n=>[n.name,n.url,...n.props.flatMap(p=>[p.n,Array.isArray(p.v)?'':p.v])].join('\n').toLowerCase().includes(query);
-$('#q').oninput=e=>{query=e.target.value.toLowerCase();draw(false)};
-$('#q').onkeydown=e=>{if(e.key!=='Enter'||e.isComposing)return;const h=all().filter(x=>match(x.n));if(!h.length)return;const t=h[(h.findIndex(x=>x.n.id===cur)+1)%h.length];for(let p=t.p;p;p=find(p.id).p)p.open=true;select(t.n.id);center();$('#q').focus()};
+const finder=$('#finder');
+const pathOf=x=>x.p?pathOf(find(x.p.id))+'/'+x.n.name:x.n.name;
+const jumpKey=()=>'n2j:jumps:'+pid;
+let at=0,hits=[];
+function listFind(){const q=finder.querySelector('input').value.trim().toLowerCase();query=q;draw(false);
+const found=q?all().filter(x=>match(x.n)):[],past=jget(jumpKey(),[]).map(find).filter(Boolean);hits=[...found,...past];at=Math.min(at,Math.max(hits.length-1,0));
+const item=(x,i)=>`<li role="option" data-i="${i}">${esc(pathOf(x))}</li>`;
+finder.querySelector('#found').innerHTML=found.map(item).join('')||(q?`<li class="empty">${T.noHit}</li>`:'');
+finder.querySelector('#past').innerHTML=past.map((x,i)=>item(x,i+found.length)).join('');mark()}
+function mark(){finder.querySelectorAll('[data-i]').forEach(e=>{const on=+e.dataset.i===at;e.classList.toggle('on',on);e.setAttribute('aria-selected',on);if(on)e.scrollIntoView({block:'nearest'})})}
+function jump(i){const t=hits[i];if(!t)return;const id=t.n.id;try{localStorage.setItem(jumpKey(),JSON.stringify([id,...jget(jumpKey(),[]).filter(x=>x!==id)].slice(0,10)))}catch{}
+for(let p=t.p;p;p=find(p.id).p)p.open=true;finder.close();query='';select(id);center()}
+function toggleFind(){if(finder.open)return finder.close();if(dlg.open)return;menu.hidden=true;help.hidden=true;
+finder.innerHTML=`<div class="fh"><h3>Find</h3><button data-x aria-label="${T.close}">×</button></div><label>${T.node}<input type="text" autocomplete="off"></label><ul id="found" role="listbox"></ul><h4>${T.jumps}</h4><ul id="past" role="listbox"></ul>`;
+at=0;finder.showModal();const q=finder.querySelector('input');q.oninput=()=>{at=0;listFind()};listFind();q.focus()}
+finder.onclick=e=>{if(e.target.closest('[data-x]'))return finder.close();const li=e.target.closest('[data-i]');if(li)jump(+li.dataset.i)};
+finder.onkeydown=e=>{if(e.isComposing||e.altKey)return;const d=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0;if(d){e.preventDefault();if(hits.length){at=(at+d+hits.length)%hits.length;mark()}}else if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();jump(at)}};
+finder.onclose=()=>{query='';draw(false)};
 const center=()=>tree.querySelector('.node.sel[data-id="'+CSS.escape(cur||'')+'"]')?.scrollIntoView({block:'center',inline:'center'});
 const scale=f=>{zoom=f?Math.min(3,Math.max(.3,zoom*f)):1;tree.style.zoom=zoom;$('#pct').textContent=Math.round(zoom*100)+'%'};
 /* ファイル */
@@ -108,7 +126,7 @@ function exportJSON(){const n=find(cur)?.n||root;download(JSON.stringify(Object.
 function show(h){dlg.innerHTML=h+`<p><button data-close>${T.close}</button></p>`;dlg.open||dlg.showModal()}
 function arrows(e){const l=[...dlg.querySelectorAll('[data-item]')],step=e.key==='ArrowDown'||e.ctrlKey&&e.key==='n'?1:e.key==='ArrowUp'||e.ctrlKey&&e.key==='p'?-1:0;if(!step||!l.length)return;e.preventDefault();const i=l.indexOf(document.activeElement);l[i<0?0:(i+step+l.length)%l.length].focus()}
 function openDialog(){const l=index();show(`<h3>${T.recent}</h3>${l.map(x=>`<div class="row"><button data-item data-open="${esc(x.id)}">${esc(x.name)} <small>${esc(new Date(x.t).toLocaleString())}</small></button><button data-drop="${esc(x.id)}" aria-label="delete">✕</button></div>`).join('')}<p><button data-pick>${T.pick}</button></p>`);dlg.querySelector('[data-item],[data-pick]').focus();dlg.onkeydown=arrows;
-dlg.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.open)openStored(d.open);if(d.pick!==undefined){dlg.close();choose(fromFile)}if(d.close!==undefined)dlg.close();if(d.drop&&confirm(T.delProj)){localStorage.removeItem('n2j:p:'+d.drop);localStorage.setItem('n2j:index',JSON.stringify(index().filter(x=>x.id!==d.drop)));if(d.drop===pid){dirty=false;load(mk('root'))}openDialog()}}}
+dlg.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.open)openStored(d.open);if(d.pick!==undefined){dlg.close();choose(fromFile)}if(d.close!==undefined)dlg.close();if(d.drop&&confirm(T.delProj)){localStorage.removeItem('n2j:p:'+d.drop);localStorage.removeItem('n2j:jumps:'+d.drop);localStorage.setItem('n2j:index',JSON.stringify(index().filter(x=>x.id!==d.drop)));if(d.drop===pid){dirty=false;load(mk('root'))}openDialog()}}}
 /* 色で絞り込んでリンク先を選ぶ */
 let linkColor='';
 function linkDialog(n,i){const list=all(),colors=[...new Set(list.map(x=>x.n.color))];if(!colors.includes(linkColor))linkColor='';
@@ -121,7 +139,7 @@ const help=$('#help');
 function showHelp(){help.innerHTML=`<div><button>← ${T.close}</button><pre>${T.help}</pre><hr><p>${T.credit}</p></div>`;help.hidden=false;const b=help.querySelector('button');b.onclick=()=>help.hidden=true;b.focus()}
 function editProps(){if(!cur)return;side.classList.remove('closed');(side.querySelector('.prop input')||side.querySelector('[data-n=name]'))?.focus()}
 let last={};
-const act={full:()=>$('#full').setAttribute('aria-pressed',document.body.classList.toggle('full')),zin:()=>scale(1.15),zout:()=>scale(1/1.15),zreset:()=>scale(0),new:()=>sure()&&load(mk('root'),null),open:openDialog,save,export:exportJSON,
+const act={find:toggleFind,full:()=>$('#full').setAttribute('aria-pressed',document.body.classList.toggle('full')),zin:()=>scale(1.15),zout:()=>scale(1/1.15),zreset:()=>scale(0),new:()=>sure()&&load(mk('root'),null),open:openDialog,save,export:exportJSON,
 menu:()=>showMenu(16,innerHeight),go:()=>openUrl(find(cur)?.n),fold,props:()=>side.classList.toggle('closed'),help:showHelp,
 add:()=>add(),sib:()=>add(true),openProps:editProps,del:remove,copy,cut:()=>{copy();remove()},paste,dup};
 document.addEventListener('click',e=>{const d=(e.target.closest('[data-a],[data-m]')||e.target).dataset;if(!d.m)menu.hidden=true;if(d.a){e.stopPropagation();act[d.a]()}if(d.m){menu.hidden=true;act[d.m]()}});
@@ -146,13 +164,15 @@ const setHeader=hide=>{if(document.body.classList.contains('full')!==hide)act.fu
 async function toggleFullscreen(){const el=document.documentElement;if(!el.requestFullscreen)return act.full();try{if(document.fullscreenElement)await document.exitFullscreen();else await el.requestFullscreen()}catch{act.full()}}
 document.addEventListener('fullscreenchange',()=>setHeader(!!document.fullscreenElement));
 /* ショートカット */
-addEventListener('keydown',e=>{if(e.isComposing||dlg.open)return;
+addEventListener('keydown',e=>{if(e.isComposing)return;
+if(e.altKey&&e.code==='KeyF'){e.preventDefault();return toggleFind()}
+if(dlg.open||finder.open)return;
 if(e.key==='Escape'&&(!help.hidden||!menu.hidden)){e.preventDefault();help.hidden=menu.hidden=true;return}
 if(!help.hidden)return;
 if(e.key==='F2'){e.preventDefault();return editProps()}const c=e.ctrlKey||e.metaKey,a=e.altKey,k=e.key.toLowerCase(),t=e.target,stop=()=>e.preventDefault();
 if(c&&k==='s'){stop();return save()}if(c&&k==='o'){stop();return openDialog()}
 if(a&&(k==='*'||e.code==='NumpadMultiply'||e.shiftKey&&(e.code==='Digit8'||e.code==='Quote'))){stop();return toggleFullscreen()}
-if(a){const f={KeyF:()=>{if(document.body.classList.contains('full'))act.full();$('#q').focus()},KeyI:act.props,KeyE:exportJSON,Comma:()=>scale(1/1.15),Period:()=>scale(1.15),Digit0:()=>scale(0),Numpad0:()=>scale(0),KeyH:()=>nav('l'),KeyL:()=>nav('r'),KeyO:act.go,KeyK:()=>nav('u'),KeyJ:()=>nav('d'),KeyV:fold,ArrowUp:()=>reorder(-1),ArrowDown:()=>reorder(1),ArrowLeft:()=>nav('l'),ArrowRight:()=>nav('r')}[e.code];if(f){stop();f()}return}
+if(a){const f={KeyI:act.props,KeyE:exportJSON,Comma:()=>scale(1/1.15),Period:()=>scale(1.15),Digit0:()=>scale(0),Numpad0:()=>scale(0),KeyH:()=>nav('l'),KeyL:()=>nav('r'),KeyO:act.go,KeyK:()=>nav('u'),KeyJ:()=>nav('d'),KeyV:fold,ArrowUp:()=>reorder(-1),ArrowDown:()=>reorder(1),ArrowLeft:()=>nav('l'),ArrowRight:()=>nav('r')}[e.code];if(f){stop();f()}return}
 if(k==='escape'){menu.hidden=true;t.blur?.();return select(null)}
 if(k==='enter'&&t.dataset.n==='name'){stop();t.blur();return select(cur)}
 if(t.classList.contains('prop')&&k==='backspace'){stop();return edit(()=>find(cur).n.props.splice(t.dataset.i,1))}
@@ -162,7 +182,7 @@ const f={tab:()=>add(),enter:()=>add(true),backspace:remove,delete:remove,arrowl
 addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
 /* 起動 */
 document.documentElement.lang=lang;
-document.querySelectorAll('header [data-a]').forEach(b=>{const l=b.querySelector('span');if(l){l.textContent=T[b.dataset.a];b.setAttribute('aria-label',T[b.dataset.a])}});$('#q').placeholder=T.search;
+document.querySelectorAll('header [data-a]').forEach(b=>{const l=b.querySelector('span');if(l){l.textContent=T[b.dataset.a];b.setAttribute('aria-label',T[b.dataset.a])}});
 if(innerWidth<700)side.classList.add('closed');
 {const id=localStorage.getItem('n2j:last'),d=id&&jget('n2j:p:'+id);try{load(d?norm(d.root):root,d?id:null)}catch{load(root)}}
 addEventListener('pagehide',()=>document.activeElement?.blur?.());
