@@ -5,7 +5,7 @@ button,input,select,textarea{font:inherit;color:inherit;background:var(--card);b
 :focus-visible{outline:2px solid var(--hi)}
 header{display:flex;gap:6px;padding:6px;flex-wrap:wrap;background:var(--card);border-bottom:1px solid var(--line)}header b{margin-right:auto;font:600 16px ui-monospace,monospace}#q{width:11em}
 main{flex:1;display:flex;min-height:0;position:relative}#view{flex:1;overflow:auto;cursor:grab;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:20px 20px}
-#tree{width:max-content;padding:40vh 40vw}
+#tree{width:max-content;padding:50vh 50vw}
 .br{display:flex;align-items:center}.kids{display:flex;flex-direction:column;margin-left:20px;position:relative}.kids::before{content:"";position:absolute;left:-20px;top:50%;width:10px;border-top:1px solid var(--line)}
 .kids>.br{padding:4px 0 4px 10px;position:relative}.kids>.br::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1px solid var(--line)}.kids>.br:first-child::before{top:50%}.kids>.br:last-child::before{bottom:50%}.kids>.br:only-child::before{display:none}.kids>.br::after{content:"";position:absolute;left:0;top:50%;width:10px;border-top:1px solid var(--line)}
 .node{cursor:pointer;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:5px;padding:6px 10px;min-width:110px;user-select:none;display:flex;gap:8px;align-items:center}
@@ -16,7 +16,7 @@ aside{width:340px;overflow:auto;padding:10px;background:var(--card);border-left:
 input[type=text],textarea{width:100%}textarea{min-height:120px}pre{overflow:auto}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;max-width:min(560px,94vw)}dialog li{cursor:pointer;padding:4px}li.on{background:var(--hi);color:var(--bg)}
 #menu{position:fixed;display:flex;flex-direction:column;z-index:5}
-@media(max-width:700px){aside{position:absolute;inset:0 0 0 auto;width:min(340px,92vw)}#tree{padding:30vh 20px}}
+@media(max-width:700px){aside{position:absolute;inset:0 0 0 auto;width:min(340px,92vw)}#tree{padding:50vh 50vw}}
 header{align-items:center;gap:10px;padding:8px 12px;box-shadow:0 2px 8px #0002;z-index:2}header b{display:flex;align-items:center;gap:8px}header img{width:28px}
 nav{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}nav button{display:flex;align-items:center;gap:6px;border:0;border-radius:0;padding:6px 10px;cursor:pointer}nav button:hover{background:var(--bg)}nav button+button{border-left:1px solid var(--line)}
 nav svg{width:16px;height:16px;fill:none;stroke:var(--hi);stroke-width:2;stroke-linejoin:round}#q{border-radius:20px;padding:6px 14px;width:14em}
@@ -30,6 +30,7 @@ aside{display:flex;flex-direction:column}aside>*{flex-shrink:0}.ph{display:flex;
 body.full header{display:none}#full[aria-pressed=true]{background:var(--hi);color:var(--bg)}
 @media(max-width:700px),(pointer:coarse){header{gap:8px}header nav button{min-width:44px;min-height:44px;justify-content:center}header nav svg{width:22px;height:22px}header nav button{font-size:18px}#q{min-height:44px;font-size:16px;flex:1;min-width:8em}#hud button{min-width:44px;height:44px}}
 #full svg{display:block;margin:auto}
+.node{flex-direction:column;gap:6px}.node .t{display:flex;gap:8px;align-items:center}.node img{width:140px;height:90px;object-fit:contain;pointer-events:none}.node img.broken{border:1px dashed var(--line);opacity:.5}
 </style></head><body>
 <header><b><img src="icon.svg" alt="">Node to JSON</b><nav><button data-a="new" ><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM12 11v6M9 14h6"/></svg><span></span></button><button data-a="open" ><svg viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></svg><span></span></button><button data-a="save" ><svg viewBox="0 0 24 24"><path d="M5 4h12l3 3v13H4V4zM8 4v5h7V4M8 20v-6h8v6"/></svg><span></span></button></nav><input id="q" type="search"><nav><button data-a="export" title="Alt+E"><svg viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 20h16"/></svg><span></span></button></nav><nav><button data-a="props" title="Alt+I"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM14 4v16"/></svg><span></span></button><button data-a="help" aria-label="help">?</button></nav></header>
 
