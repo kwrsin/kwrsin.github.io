@@ -1,6 +1,6 @@
 'use strict';
 const L={
-ja:{go:'開く (Alt+O)',img:'画像URL',delImg:'画像を削除',badUrl:'開けないURLです',delUrl:'URLを削除',fold:'折りたたみ (Alt+V)',new:'新規',open:'開く',save:'保存',export:'エクスポート',props:'プロパティ',search:'検索 (Alt+F)',add:'子ノード作成',sib:'兄弟ノード作成',openProps:'プロパティーを開く',del:'ノードを削除',copy:'コピー',cut:'切り取り',paste:'貼り付け',dup:'複製',color:'色',name:'キー名',addP:'プロパティ追加',link:'リンク追加…',broken:'(切れたリンク)',none:'ノードを選択してください',recent:'ブラウザ内のプロジェクト',pick:'ファイルを読み込む…',any:'すべて',delProj:'このプロジェクトをブラウザから削除しますか？',full:'ブラウザに保存できません。Ctrl+Sでファイルに保存してください。',last:'前回のファイルを開く',close:'閉じる',discard:'未保存の変更を破棄しますか？',bad:'読み込めないファイルです',saved:'保存しました',ok:'同意して始める',disc:'本ソフトは無保証です。データの損失などについて作者は責任を負いません。重要なデータはバックアップしてください。',help:`Tab 子ノード / Enter 兄弟ノード
+ja:{go:'開く (Alt+O)',credit:'kwrsin + Claude (Anthropic) による共同作成',img:'画像URL',delImg:'画像を削除',badUrl:'開けないURLです',delUrl:'URLを削除',fold:'折りたたみ (Alt+V)',new:'新規',open:'開く',save:'保存',export:'エクスポート',props:'プロパティ',search:'検索 (Alt+F)',add:'子ノード作成',sib:'兄弟ノード作成',openProps:'プロパティーを開く',del:'ノードを削除',copy:'コピー',cut:'切り取り',paste:'貼り付け',dup:'複製',color:'色',name:'キー名',addP:'プロパティ追加',link:'リンク追加…',broken:'(切れたリンク)',none:'ノードを選択してください',recent:'ブラウザ内のプロジェクト',pick:'ファイルを読み込む…',any:'すべて',delProj:'このプロジェクトをブラウザから削除しますか？',full:'ブラウザに保存できません。Ctrl+Sでファイルに保存してください。',last:'前回のファイルを開く',close:'閉じる',discard:'未保存の変更を破棄しますか？',bad:'読み込めないファイルです',saved:'保存しました',ok:'同意して始める',disc:'本ソフトは無保証です。データの損失などについて作者は責任を負いません。重要なデータはバックアップしてください。',help:`Tab 子ノード / Enter 兄弟ノード
 矢印・Alt+H J K L 移動
 Alt+O URLを開く / Alt+V 折りたたみ
 Alt+↑↓ 順番入れ替え
@@ -17,9 +17,10 @@ Ctrl・Shift+クリック 複数選択
 
 編集内容はブラウザ内に自動保存します。Ctrl+Sはファイルをダウンロードします。
 Alt+0 拡大率をリセット
+Alt+* フルスクリーン On/Off
 配列・オブジェクトは、参照先のノードを作ってからリンクします。
 外部ライブラリは使用していません。`},
-en:{go:'Open link (Alt+O)',img:'Image URL',delImg:'Remove image',badUrl:'Cannot open this URL',delUrl:'Remove URL',fold:'Fold (Alt+V)',new:'New',open:'Open',save:'Save',export:'Export',props:'Properties',search:'Search (Alt+F)',add:'Add child node',sib:'Add sibling node',openProps:'Open properties',del:'Delete node',copy:'Copy',cut:'Cut',paste:'Paste',dup:'Duplicate',color:'Color',name:'Key name',addP:'Add property',link:'Add link…',broken:'(broken link)',none:'Select a node',recent:'Projects in this browser',pick:'Load a file…',any:'All',delProj:'Delete this project from the browser?',full:'Cannot save in the browser. Press Ctrl+S to save a file.',last:'Reopen last file',close:'Close',discard:'Discard unsaved changes?',bad:'Cannot read this file',saved:'Saved',ok:'Agree and start',disc:'Provided without warranty. The author is not liable for data loss. Back up important data.',help:`Tab child / Enter sibling
+en:{go:'Open link (Alt+O)',credit:'Co-created by kwrsin + Claude (Anthropic)',img:'Image URL',delImg:'Remove image',badUrl:'Cannot open this URL',delUrl:'Remove URL',fold:'Fold (Alt+V)',new:'New',open:'Open',save:'Save',export:'Export',props:'Properties',search:'Search (Alt+F)',add:'Add child node',sib:'Add sibling node',openProps:'Open properties',del:'Delete node',copy:'Copy',cut:'Cut',paste:'Paste',dup:'Duplicate',color:'Color',name:'Key name',addP:'Add property',link:'Add link…',broken:'(broken link)',none:'Select a node',recent:'Projects in this browser',pick:'Load a file…',any:'All',delProj:'Delete this project from the browser?',full:'Cannot save in the browser. Press Ctrl+S to save a file.',last:'Reopen last file',close:'Close',discard:'Discard unsaved changes?',bad:'Cannot read this file',saved:'Saved',ok:'Agree and start',disc:'Provided without warranty. The author is not liable for data loss. Back up important data.',help:`Tab child / Enter sibling
 Arrows, Alt+H J K L move
 Alt+O open URL / Alt+V fold
 Alt+Up/Down reorder
@@ -36,6 +37,7 @@ Open dialog: Ctrl+N/P or arrows, Enter
 
 Edits are saved in this browser. Ctrl+S downloads a file.
 Alt+0 reset zoom
+Alt+* full screen on/off
 For arrays and objects, create the target node first, then link it.
 No third-party libraries.`}};
 const lang=navigator.language.startsWith('ja')?'ja':'en',T=L[lang];
@@ -116,7 +118,7 @@ dlg.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.datase
 function info(body,btn){show(body);dlg.onkeydown=null;if(btn)dlg.querySelector('[data-close]').textContent=btn;dlg.onclick=e=>{if(e.target.dataset.close!==undefined){if(btn)localStorage.setItem('n2j-ok','1');dlg.close()}}}
 function showMenu(x,y){menu.innerHTML=['add',...(find(cur)?.p?['sib']:[]),'del','copy','cut','paste','dup','fold',...(find(cur)?.n.url?['go']:[]),...(find(cur)?['openProps']:[])].map(k=>`<button data-m="${k}">${T[k]}</button>`).join('');menu.hidden=false;menu.style.left=Math.max(0,Math.min(x,innerWidth-menu.offsetWidth-8))+'px';menu.style.top=Math.max(0,Math.min(y,innerHeight-menu.offsetHeight-8))+'px'}
 const help=$('#help');
-function showHelp(){help.innerHTML=`<div><button>← ${T.close}</button><pre>${T.help}</pre></div>`;help.hidden=false;const b=help.querySelector('button');b.onclick=()=>help.hidden=true;b.focus()}
+function showHelp(){help.innerHTML=`<div><button>← ${T.close}</button><pre>${T.help}</pre><hr><p>${T.credit}</p></div>`;help.hidden=false;const b=help.querySelector('button');b.onclick=()=>help.hidden=true;b.focus()}
 function editProps(){if(!cur)return;side.classList.remove('closed');(side.querySelector('.prop input')||side.querySelector('[data-n=name]'))?.focus()}
 let last={};
 const act={full:()=>$('#full').setAttribute('aria-pressed',document.body.classList.toggle('full')),zin:()=>scale(1.15),zout:()=>scale(1/1.15),zreset:()=>scale(0),new:()=>sure()&&load(mk('root'),null),open:openDialog,save,export:exportJSON,
@@ -139,12 +141,17 @@ if(item?.kind==='file'){try{fromFile(await parse(e.dataTransfer.files[0]))}catch
 const el=e.target.closest?.('.node');if(!el||!drag.length)return;const t=find(el.dataset.id),z=zone(e,el),moving=drag.map(find).filter(x=>x?.p);
 if(moving.some(x=>all(x.n).some(y=>y.n===t.n)))return;const into=z==='in'||!t.p?t.n:t.p;
 edit(()=>{moving.forEach(x=>x.p.children.splice(x.p.children.indexOf(x.n),1));let i=into===t.n?into.children.length:into.children.indexOf(t.n)+(z==='after');into.children.splice(i,0,...moving.map(x=>x.n));into.open=true});drag=[]});
+/* フルスクリーン: ヘッダーも合わせて隠す。非対応の端末はヘッダーのみ */
+const setHeader=hide=>{if(document.body.classList.contains('full')!==hide)act.full()};
+async function toggleFullscreen(){const el=document.documentElement;if(!el.requestFullscreen)return act.full();try{if(document.fullscreenElement)await document.exitFullscreen();else await el.requestFullscreen()}catch{act.full()}}
+document.addEventListener('fullscreenchange',()=>setHeader(!!document.fullscreenElement));
 /* ショートカット */
 addEventListener('keydown',e=>{if(e.isComposing||dlg.open)return;
 if(e.key==='Escape'&&(!help.hidden||!menu.hidden)){e.preventDefault();help.hidden=menu.hidden=true;return}
 if(!help.hidden)return;
 if(e.key==='F2'){e.preventDefault();return editProps()}const c=e.ctrlKey||e.metaKey,a=e.altKey,k=e.key.toLowerCase(),t=e.target,stop=()=>e.preventDefault();
 if(c&&k==='s'){stop();return save()}if(c&&k==='o'){stop();return openDialog()}
+if(a&&(k==='*'||e.code==='NumpadMultiply'||e.shiftKey&&(e.code==='Digit8'||e.code==='Quote'))){stop();return toggleFullscreen()}
 if(a){const f={KeyF:()=>{if(document.body.classList.contains('full'))act.full();$('#q').focus()},KeyI:act.props,KeyE:exportJSON,Comma:()=>scale(1/1.15),Period:()=>scale(1.15),Digit0:()=>scale(0),Numpad0:()=>scale(0),KeyH:()=>nav('l'),KeyL:()=>nav('r'),KeyO:act.go,KeyK:()=>nav('u'),KeyJ:()=>nav('d'),KeyV:fold,ArrowUp:()=>reorder(-1),ArrowDown:()=>reorder(1),ArrowLeft:()=>nav('l'),ArrowRight:()=>nav('r')}[e.code];if(f){stop();f()}return}
 if(k==='escape'){menu.hidden=true;t.blur?.();return select(null)}
 if(k==='enter'&&t.dataset.n==='name'){stop();t.blur();return select(cur)}
