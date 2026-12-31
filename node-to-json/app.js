@@ -64,18 +64,25 @@ function travel(d){let i=pos+d;while(trail[i]&&(!find(trail[i])||trail[i]===cur)
 function select(id,multi,skip){if(multi){sel.has(id)?sel.delete(id):sel.add(id);cur=sel.has(id)?id:[...sel].pop()||null}else{sel=new Set(id?[id]:[]);cur=id}if(!skip)record(cur);draw();const e=id&&tree.querySelector(`[data-id="${CSS.escape(id)}"]`);if(e){e.focus({preventScroll:true});e.scrollIntoView({block:'nearest',inline:'nearest'})}}
 function imgSrc(s){s=String(s||'').trim();if(!s)return'';if(/^data:image\//i.test(s))return s;try{const u=new URL(/^[a-z][a-z\d+.-]*:(?!\d)/i.test(s)?s:'https://'+s);return/^https?:$/.test(u.protocol)?u.href:''}catch{return''}}
 let layout=localStorage.getItem('n2j:layout')==='radial'?'radial':'tree';
-/* 同心円配置: 角度は葉の数に比例、半径はノードが重ならない大きさに広げる */
-function drawRadial(){const items=[],leaves=n=>n.open&&n.children.length?n.children.reduce((s,c)=>s+leaves(c),0):1;
-(function walk(n,from,to,d,p){const it={n,p,d,a:(from+to)/2};items.push(it);if(!n.open)return;let s=from;const total=leaves(n);n.children.forEach(c=>{const e=s+(to-from)*leaves(c)/total;walk(c,s,e,d+1,it);s=e})})(root,-Math.PI/2,Math.PI*1.5,0,null);
+/* 同心円型: rootの子を12時から時計回りに配置。前半(0〜6時)は右へ、後半(6〜12時)は左へ樹形に広げる。
+   各枝は専用の高さの帯を持つので、ノードが増減しても重ならない */
+let leftIds=new Set;
+function drawRadial(){const GAP=14,COL=56,items=[],byId=new Map;
+(function walk(n,p){const it={n,p,kids:[]};items.push(it);byId.set(n.id,it);if(n.open)it.kids=n.children.map(c=>walk(c,it));return it})(root,null);
 tree.innerHTML=`<div class="map"><svg></svg>${items.map(i=>html(i.n,true)).join('')}</div>`;
-const map=tree.firstChild;items.forEach((it,i)=>{it.el=map.children[i+1];it.w=it.el.offsetWidth;it.h=it.el.offsetHeight;it.s=Math.hypot(it.w,it.h)});
-const radius=[0];for(let d=1;;d++){const ring=items.filter(i=>i.d===d);if(!ring.length)break;let r=radius[d-1]+Math.max(...ring.map(i=>i.s))/2+Math.max(...items.filter(i=>i.d===d-1).map(i=>i.s))/2+40;
-if(ring.length>1)ring.forEach((x,i)=>{const y=ring[(i+1)%ring.length],gap=(y.a-x.a+Math.PI*2)%(Math.PI*2);r=Math.max(r,((x.s+y.s)/2+12)/(2*Math.sin(Math.min(gap,Math.PI)/2)))});radius[d]=r}
-items.forEach(i=>{i.x=radius[i.d]*Math.cos(i.a);i.y=radius[i.d]*Math.sin(i.a)});
+const map=tree.firstChild;items.forEach((it,i)=>{it.el=map.children[i+1];if(!it.p)it.el.classList.add('top');it.w=it.el.offsetWidth;it.h=it.el.offsetHeight});
+const sum=l=>l.reduce((s,c)=>s+c.th,0)+GAP*Math.max(0,l.length-1);
+const measure=it=>{it.kids.forEach(measure);it.th=Math.max(it.h,sum(it.kids))};
+const top=items[0];measure(top);const c=top.kids;
+/* 左右の高さがなるべく揃う位置で分ける(順番は保つ) */
+let k=c.length,min=Infinity;for(let i=c.length;i>=Math.min(1,c.length);i--){const m=Math.max(sum(c.slice(0,i)),sum(c.slice(i)));if(m<min){min=m;k=i}}
+const right=c.slice(0,k),left=c.slice(k).reverse(),half=Math.max(sum(right),sum(left),1)/2;leftIds=new Set(left.map(i=>i.n.id));
+function place(it,near,y0,dir){it.dir=dir;it.near=near;it.x=near+dir*it.w/2;it.y=y0+it.th/2;let y=it.y-sum(it.kids)/2;it.kids.forEach(k=>{place(k,near+dir*(it.w+COL),y,dir);y+=k.th+GAP})}
+top.x=0;top.y=0;[[right,1],[left,-1]].forEach(([list,dir])=>{let y=-sum(list)/2;list.forEach(it=>{const t=Math.min(1,Math.abs(y+it.th/2)/half);place(it,dir*(top.w/2+70+130*(1-t*t)),y,dir);y+=it.th+GAP})});
 const x0=Math.min(...items.map(i=>i.x-i.w/2)),y0=Math.min(...items.map(i=>i.y-i.h/2)),W=Math.max(...items.map(i=>i.x+i.w/2))-x0,H=Math.max(...items.map(i=>i.y+i.h/2))-y0;
-map.style.width=W+'px';map.style.height=H+'px';items.forEach(i=>{i.el.style.left=i.x-i.w/2-x0+'px';i.el.style.top=i.y-i.h/2-y0+'px'});items[0].el.classList.add('top');
-const svg=map.firstChild;svg.setAttribute('width',W);svg.setAttribute('height',H);
-svg.innerHTML=items.slice(1).map(i=>{const p=i.p,m=(radius[p.d]+radius[i.d])/2,pt=(x,y)=>(x-x0)+' '+(y-y0),c1=p.d?pt(m*Math.cos(p.a),m*Math.sin(p.a)):pt(0,0);return `<path d="M${pt(p.x,p.y)}C${c1} ${pt(m*Math.cos(i.a),m*Math.sin(i.a))} ${pt(i.x,i.y)}" stroke="${esc(i.n.color)}"/>`}).join('')}
+map.style.width=W+'px';map.style.height=H+'px';items.forEach(i=>{i.el.style.left=i.x-i.w/2-x0+'px';i.el.style.top=i.y-i.h/2-y0+'px'});
+const svg=map.firstChild,pt=(x,y)=>(x-x0)+' '+(y-y0);svg.setAttribute('width',W);svg.setAttribute('height',H);
+svg.innerHTML=items.slice(1).map(i=>{const p=i.p,sx=p.p?p.near+p.dir*p.w:0,mx=(sx+i.near)/2,c1=p.p?pt(mx,p.y):pt(0,i.y*.7);return `<path d="M${pt(sx,p.y)}C${c1} ${pt(mx,i.y)} ${pt(i.near,i.y)}" stroke="${esc(i.n.color)}"/>`}).join('')}
 function setLayout(v){layout=v;try{localStorage.setItem('n2j:layout',v)}catch{}tree.innerHTML='';draw(false);document.querySelectorAll('[data-layout]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.layout===v));tree.querySelector('.node.sel')?.focus({preventScroll:true});center()}
 /* 同心円型では画面上の位置で上下左右を決める */
 function spatial(d){const me=tree.querySelector('.node.sel[data-id="'+CSS.escape(cur)+'"]');if(!me)return;const mid=e=>{const r=e.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]},[x,y]=mid(me);let best,score=Infinity;
@@ -110,7 +117,7 @@ function clone(s){const n=JSON.parse(s),m=new Map,l=all(n);l.forEach(({n})=>{con
 function paste(){const to=find(cur)?.n||root;edit(()=>{to.open=true;clip.forEach(s=>to.children.push(clone(s)))})}
 function dup(){edit(()=>tops().forEach(x=>{if(x.p)x.p.children.splice(x.p.children.indexOf(x.n)+1,0,clone(JSON.stringify(x.n)))}))}
 function nav(d){const x=find(cur);if(!x)return select(root.id);if(layout==='radial')return spatial(d);const s=x.p?.children,i=s?.indexOf(x.n);if(d==='l'&&x.p)select(x.p.id);if(d==='r'&&x.n.children.length){if(!x.n.open){x.n.open=true}select(x.n.children[0].id)}if((d==='u'||d==='d')&&s){const m=s[i+(d==='u'?-1:1)];if(m)select(m.id)}}
-function reorder(d){const x=find(cur);if(!x?.p)return;const s=x.p.children,i=s.indexOf(x.n),j=i+d;if(s[j])edit(()=>[s[i],s[j]]=[s[j],s[i]])}
+function reorder(d){const x=find(cur);if(!x?.p)return;const s=x.p.children,i=s.indexOf(x.n),j=i+(layout==='radial'&&leftIds.has(x.n.id)?-d:d);if(s[j])edit(()=>[s[i],s[j]]=[s[j],s[i]])}
 /* 検索 */
 const match=n=>[n.name,n.url,...n.props.flatMap(p=>[p.n,Array.isArray(p.v)?'':p.v])].join('\n').toLowerCase().includes(query);
 const finder=$('#finder');
@@ -180,7 +187,7 @@ tree.ondragend=()=>{drag=[];unmark()};
 addEventListener('dragover',e=>{e.preventDefault();unmark();const el=e.target.closest?.('.node');if(el&&drag.length)el.classList.add('drop-'+zone(e,el))});
 addEventListener('drop',async e=>{e.preventDefault();unmark();const item=e.dataTransfer.items[0];
 if(item?.kind==='file'){try{fromFile(await parse(e.dataTransfer.files[0]))}catch{alert(T.bad)}return}
-const el=e.target.closest?.('.node');if(!el||!drag.length)return;const t=find(el.dataset.id),z=zone(e,el),moving=drag.map(find).filter(x=>x?.p);
+const el=e.target.closest?.('.node');if(!el||!drag.length)return;const t=find(el.dataset.id);let z=zone(e,el);if(layout==='radial'&&leftIds.has(t.n.id)&&z!=='in')z=z==='before'?'after':'before';const moving=drag.map(find).filter(x=>x?.p);
 if(moving.some(x=>all(x.n).some(y=>y.n===t.n)))return;const into=z==='in'||!t.p?t.n:t.p;
 edit(()=>{moving.forEach(x=>x.p.children.splice(x.p.children.indexOf(x.n),1));let i=into===t.n?into.children.length:into.children.indexOf(t.n)+(z==='after');into.children.splice(i,0,...moving.map(x=>x.n));into.open=true});drag=[]});
 /* フルスクリーン: ヘッダーも合わせて隠す。非対応の端末はヘッダーのみ */
