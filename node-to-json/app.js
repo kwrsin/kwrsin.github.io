@@ -10,7 +10,7 @@ F2・ダブルクリック プロパティ編集
 Alt+E エクスポート
 Ctrl+S 保存 / Ctrl+O 開く
 Alt+< > 縮小・拡大 / Ctrl+U 中央表示
-Alt+F 検索の開閉 (Ctrl+↑↓で選択、Enterで移動)
+Alt+F 検索の開閉 (Ctrl+N/Pで選択、Enterで移動)
  / Alt+I プロパティ
 Esc 選択解除 / Ctrl+Z, Ctrl+Shift+Z 元に戻す・やり直し
 Ctrl・Shift+クリック 複数選択
@@ -31,7 +31,7 @@ F2 / double-click edit properties
 Alt+E export
 Ctrl+S save / Ctrl+O open
 Alt+< > zoom / Ctrl+U center
-Alt+F toggle search (Ctrl+Up/Down, Enter)
+Alt+F toggle search (Ctrl+N/P, Enter)
  / Alt+I properties
 Esc deselect / Ctrl+Z, Ctrl+Shift+Z undo, redo
 Ctrl/Shift+click multi-select
@@ -105,7 +105,7 @@ function toggleFind(){if(finder.open)return finder.close();if(dlg.open)return;me
 finder.innerHTML=`<div class="fh"><h3>Find</h3><button data-x aria-label="${T.close}">×</button></div><label>${T.node}<input type="text" autocomplete="off"></label><ul id="found" role="listbox"></ul><h4>${T.jumps}</h4><ul id="past" role="listbox"></ul>`;
 at=0;finder.showModal();const q=finder.querySelector('input');q.oninput=()=>{at=0;listFind()};listFind();q.focus()}
 finder.onclick=e=>{if(e.target.closest('[data-x]'))return finder.close();const li=e.target.closest('[data-i]');if(li)jump(+li.dataset.i)};
-finder.onkeydown=e=>{if(e.isComposing||e.altKey)return;const d=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0;if(d){e.preventDefault();if(hits.length){at=(at+d+hits.length)%hits.length;mark()}}else if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();jump(at)}};
+finder.onkeydown=e=>{if(e.isComposing||e.altKey)return;const k=e.key.toLowerCase(),d=e.ctrlKey?(k==='n'?1:k==='p'?-1:0):k==='arrowdown'?1:k==='arrowup'?-1:0;if(d){e.preventDefault();if(hits.length){at=(at+d+hits.length)%hits.length;mark()}}else if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();jump(at)}};
 finder.onclose=()=>{query='';draw(false)};
 const center=()=>tree.querySelector('.node.sel[data-id="'+CSS.escape(cur||'')+'"]')?.scrollIntoView({block:'center',inline:'center'});
 const scale=f=>{zoom=f?Math.min(3,Math.max(.3,zoom*f)):1;tree.style.zoom=zoom;$('#pct').textContent=Math.round(zoom*100)+'%'};
