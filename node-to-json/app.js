@@ -17,6 +17,7 @@ Ctrl・Shift+クリック 複数選択
 開く画面: Ctrl+N/P または矢印、Enter
 
 編集内容はブラウザ内に自動保存します。Ctrl+Sはファイルをダウンロードします。
+Alt+[ / Alt+] 移動履歴を戻る・進む
 Alt+0 拡大率をリセット
 Alt+* フルスクリーン On/Off
 配列・オブジェクトは、参照先のノードを作ってからリンクします。
@@ -38,6 +39,7 @@ Ctrl/Shift+click multi-select
 Open dialog: Ctrl+N/P or arrows, Enter
 
 Edits are saved in this browser. Ctrl+S downloads a file.
+Alt+[ / Alt+] back / forward in node history
 Alt+0 reset zoom
 Alt+* full screen on/off
 For arrays and objects, create the target node first, then link it.
@@ -54,7 +56,10 @@ const picked=()=>[...sel].map(find).filter(Boolean);
 const tops=()=>{const inside=new Set;picked().forEach(x=>all(x.n).slice(1).forEach(y=>inside.add(y.n.id)));return picked().filter(x=>!inside.has(x.n.id))};
 function edit(fn,panel=true){const b=JSON.stringify(root);fn();if(b===JSON.stringify(root))return;undo.push(b);if(undo.length>200)undo.shift();redo=[];dirty=true;draw(panel)}
 function hist(a,b){if(!a.length)return;b.push(JSON.stringify(root));root=JSON.parse(a.pop());dirty=true;sel=new Set([...sel].filter(find));if(!find(cur))cur=null;draw()}
-function select(id,multi){if(multi){sel.has(id)?sel.delete(id):sel.add(id);cur=sel.has(id)?id:[...sel].pop()||null}else{sel=new Set(id?[id]:[]);cur=id}draw();const e=id&&tree.querySelector(`[data-id="${CSS.escape(id)}"]`);if(e){e.focus({preventScroll:true});e.scrollIntoView({block:'nearest',inline:'nearest'})}}
+let trail=[],pos=-1;
+const record=id=>{if(!id||trail[pos]===id)return;trail=[...trail.slice(0,pos+1),id].slice(-100);pos=trail.length-1};
+function travel(d){let i=pos+d;while(trail[i]&&(!find(trail[i])||trail[i]===cur))i+=d;const t=trail[i]&&find(trail[i]);if(!t)return;pos=i;for(let p=t.p;p;p=find(p.id).p)p.open=true;select(t.n.id,false,true)}
+function select(id,multi,skip){if(multi){sel.has(id)?sel.delete(id):sel.add(id);cur=sel.has(id)?id:[...sel].pop()||null}else{sel=new Set(id?[id]:[]);cur=id}if(!skip)record(cur);draw();const e=id&&tree.querySelector(`[data-id="${CSS.escape(id)}"]`);if(e){e.focus({preventScroll:true});e.scrollIntoView({block:'nearest',inline:'nearest'})}}
 function imgSrc(s){s=String(s||'').trim();if(!s)return'';if(/^data:image\//i.test(s))return s;try{const u=new URL(/^[a-z][a-z\d+.-]*:(?!\d)/i.test(s)?s:'https://'+s);return/^https?:$/.test(u.protocol)?u.href:''}catch{return''}}
 function html(n){const src=imgSrc(n.img),pic=src?`<img src="${esc(src)}" alt="" referrerpolicy="no-referrer">`:'';return `<div class="br"><div class="node${sel.has(n.id)?' sel':''}${query&&match(n)?' hit':''}" tabindex="0" draggable="true" data-id="${esc(n.id)}" style="--c:${esc(n.color)}">${pic}<div class="t"><span>${esc(n.name)}</span>${n.url?'<button tabindex="-1" data-link title="URL">📎</button>':''}${n.children.length?`<button tabindex="-1" data-fold>${n.open?'−':'+'+n.children.length}</button>`:''}</div></div>${n.open&&n.children.length?`<div class="kids">${n.children.map(html).join('')}</div>`:''}</div>`}
 const serialize=()=>JSON.stringify({app:'node-to-json',version:1,root},null,2);
@@ -113,7 +118,7 @@ const scale=f=>{zoom=f?Math.min(3,Math.max(.3,zoom*f)):1;tree.style.zoom=zoom;$(
 function norm(n){if(!n||typeof n.name!=='string')throw 0;return{...mk(n.name),...n,id:String(n.id||crypto.randomUUID()),color:/^#[\da-f]{6}$/i.test(n.color)?n.color:'#7b93a7',props:(n.props||[]).filter(p=>TYPES.includes(p.t)).map(p=>({...p,v:p.t==='array'?[].concat(p.v||[]):p.v})),children:(n.children||[]).map(norm)}}
 const parse=async f=>norm(JSON.parse(await f.text()).root);
 const sure=()=>!dirty||confirm(T.discard);
-function load(r,id){root=r;pid=id||crypto.randomUUID();undo=[];redo=[];dirty=false;sel.clear();cur=null;draw();select(root.id);requestAnimationFrame(center)}
+function load(r,id){root=r;pid=id||crypto.randomUUID();undo=[];redo=[];dirty=false;sel.clear();cur=null;trail=[];pos=-1;draw();select(root.id);requestAnimationFrame(center)}
 const fromFile=r=>{if(sure()){load(r);store();title()}};
 function openStored(id){try{if(!sure())return;load(norm(jget('n2j:p:'+id).root),id);localStorage.setItem('n2j:last',id);dlg.close()}catch{alert(T.bad)}}
 function choose(cb){const f=$('#file');f.onchange=async()=>{try{cb(await parse(f.files[0]))}catch{alert(T.bad)}f.value=''};f.click()}
@@ -172,6 +177,7 @@ if(!help.hidden)return;
 if(e.key==='F2'){e.preventDefault();return editProps()}const c=e.ctrlKey||e.metaKey,a=e.altKey,k=e.key.toLowerCase(),t=e.target,stop=()=>e.preventDefault();
 if(c&&k==='s'){stop();return save()}if(c&&k==='o'){stop();return openDialog()}
 if(a&&(k==='*'||e.code==='NumpadMultiply'||e.shiftKey&&(e.code==='Digit8'||e.code==='Quote'))){stop();return toggleFullscreen()}
+if(a){const br={'[':-1,'“':-1,'「':-1,']':1,'‘':1,'」':1}[e.key]??{BracketLeft:-1,BracketRight:1}[e.code];if(br){stop();return travel(br)}}
 if(a){const f={KeyI:act.props,KeyE:exportJSON,Comma:()=>scale(1/1.15),Period:()=>scale(1.15),Digit0:()=>scale(0),Numpad0:()=>scale(0),KeyH:()=>nav('l'),KeyL:()=>nav('r'),KeyO:act.go,KeyK:()=>nav('u'),KeyJ:()=>nav('d'),KeyV:fold,ArrowUp:()=>reorder(-1),ArrowDown:()=>reorder(1),ArrowLeft:()=>nav('l'),ArrowRight:()=>nav('r')}[e.code];if(f){stop();f()}return}
 if(k==='escape'){menu.hidden=true;t.blur?.();return select(null)}
 if(k==='enter'&&t.dataset.n==='name'){stop();t.blur();return select(cur)}
