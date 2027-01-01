@@ -106,6 +106,7 @@ h2{font-size:clamp(30px,5vw,44px); line-height:1.15; margin:0 0 10px; letter-spa
   background-size:26px 26px,26px 26px,cover;
 }
 .card-visual img{width:92px; height:92px; object-fit:contain; filter:drop-shadow(0 16px 26px rgba(0,0,0,.4))}
+.card-visual img.pixel{image-rendering:pixelated}
 .card-visual img.wide{width:auto; max-width:210px; height:auto; max-height:104px}
 .card-mark{font-size:56px; font-weight:900; letter-spacing:-.04em; color:#fff; text-shadow:0 14px 30px rgba(0,0,0,.4)}
 .badge{
