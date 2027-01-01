@@ -29,8 +29,8 @@ img{max-width:100%}
 .site-header .wrap{display:flex; align-items:center; justify-content:space-between; gap:20px; min-height:64px}
 .brand{display:flex; align-items:center; gap:12px; text-decoration:none; font-weight:800; letter-spacing:.02em}
 .brand-mark{
-  width:38px; height:38px; border-radius:12px; display:grid; place-items:center; color:#fff; font-size:19px;
-  background:linear-gradient(135deg,var(--magenta),var(--orange)); box-shadow:0 10px 24px rgba(255,46,136,.35);
+  width:38px; height:38px; border-radius:12px; object-fit:cover; display:block;
+  box-shadow:0 10px 24px rgba(255,46,136,.35);
 }
 .brand small{display:block; font-weight:600; color:var(--faint); font-size:11px; letter-spacing:.14em; text-transform:uppercase}
 .nav{display:flex; gap:22px; flex-wrap:wrap; justify-content:flex-end}
