@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apps — {{ site.title | escape }}</title>
+  <meta name="description" content="Apps and games by Shintarou Kawara (kwrsin): web tools, an iOS app, and browser games.">
+  <link rel="stylesheet" href="{{ '/assets/css/portfolio.css' | relative_url }}">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="{{ '/' | relative_url }}">
+      <span class="brand-mark" aria-hidden="true">K</span>
+      <span>kwrsin<small>Shintarou Kawara</small></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="{{ '/' | relative_url }}#works">Works</a>
+      <a href="{{ '/' | relative_url }}#services">Services</a>
+      <a href="{{ '/' | relative_url }}#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Apps &amp; Games</p>
+        <h2>Everything in one place</h2>
+        <p>Feel free to contact me if you have any questions or comments.</p>
+        <p class="ja">作品一覧です。ご質問やご感想もお気軽にどうぞ。</p>
+      </div>
+
+      <div class="rows">
+        <div class="row"><div><h3>Node to JSON</h3><p>Build JSON visually, one node at a time. Installable PWA, works offline.</p></div><span class="meta">Tool</span><a href="{{ '/node-to-json/' | relative_url }}">Open</a></div>
+        <div class="row"><div><h3>ICON SHELF</h3><p>A customizable URL icon launcher PWA with keyboard-first navigation.</p></div><span class="meta">Tool</span><a href="{{ '/icon_shelf/' | relative_url }}">Open</a></div>
+        <div class="row"><div><h3>Light Weight Simple Memo</h3><p>A tiny Markdown &amp; HTML memo pad. Notes stay on your device.</p></div><span class="meta">Tool</span><a href="{{ '/lwsm/' | relative_url }}">Open</a></div>
+        <div class="row"><div><h3>Mini Local File Manager</h3><p>Manage local files entirely in your browser. No uploads, no cloud.</p></div><span class="meta">Tool</span><a href="https://github.com/kwrsin/mini-local-filemanager">GitHub</a></div>
+        <div class="row"><div><h3>Mind Elixir for kwrsin</h3><p>A simple, free mind-map tool. No login, no install.</p></div><span class="meta">Tool</span><a href="{{ '/mefk/' | relative_url }}">Open</a></div>
+        <div class="row"><div><h3>Pastack</h3><p>A text clipboard manager for iPhone, for writing with Mac and iPad.</p></div><span class="meta">iOS App</span><a href="https://apps.apple.com/jp/app/pastack/id1597700110">App Store</a></div>
+        <div class="row"><div><h3>Muscle Revenger</h3><p>Prison-escape action game starring a falsely accused pro wrestler.</p></div><span class="meta">Game</span><a href="{{ '/games/MuscleRevenger/' | relative_url }}">Play</a></div>
+        <div class="row"><div><h3>ACROSS RIDER</h3><p>High-speed motorcycle racing with a burning story.</p></div><span class="meta">Game</span><a href="{{ '/games/AcrossRider/' | relative_url }}">Play</a></div>
+        <div class="row"><div><h3>Flappy Chart</h3><p>A game about money coming and going.</p></div><span class="meta">Game</span><a href="{{ '/games/FlappyChart/' | relative_url }}">Play</a></div>
+        <div class="row"><div><h3>PirateTacticsR</h3><p>A browser tactics game.</p></div><span class="meta">Game</span><a href="{{ '/games/PirateTacticsR/' | relative_url }}">Play</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© {{ site.time | date: "%Y" }} Shintarou Kawara (kwrsin)</span>
+    <nav aria-label="Footer">
+      <a href="{{ '/' | relative_url }}">Home</a>
+      <a href="mailto:{{ site.email }}">Email</a>
+      <a href="https://github.com/{{ site.github_username }}">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -18,11 +18,11 @@
 # You can create any custom variable you would like, and they will be accessible
 # in the templates via {{ site.myvariable }}.
 
-title: kwrsin's APPs SUPPORT SITE
+title: kwrsin — Shintarou Kawara | Freelance Software Engineer
 email: kwrsin@gmail.com
-description: >- # this means to ignore newlines until "baseurl:"
-  this site is dedicated to introducing and supporting the apps developed by kwrsin.
-  Feel free to contact us with any feedback or requests.
+description: >-
+  Freelance software engineer in Fukuoka, Japan, building web apps, iOS apps and browser games.
+  福岡を拠点に活動するフリーランスのソフトウェアエンジニア。Webアプリ、iOSアプリ、ブラウザゲームを開発しています。
 baseurl: "" # the subpath of your site, e.g. /blog
 url: "https://kwrsin.github.io" # the base hostname & protocol for your site, e.g. http://example.com
 twitter_username: kwrsin

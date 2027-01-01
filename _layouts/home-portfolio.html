@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ site.title | escape }}</title>
+  <meta name="description" content="{{ site.description | strip_newlines | escape }}">
+  <meta property="og:title" content="{{ site.title | escape }}">
+  <meta property="og:description" content="{{ site.description | strip_newlines | escape }}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ site.url }}/">
+  <link rel="stylesheet" href="{{ '/assets/css/portfolio.css' | relative_url }}">
+  <link rel="alternate" type="application/rss+xml" title="{{ site.title | escape }}" href="{{ '/feed.xml' | relative_url }}">
+</head>
+<body>
+<a class="skip" href="#works">Skip to works</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="{{ '/' | relative_url }}">
+      <span class="brand-mark" aria-hidden="true">K</span>
+      <span>kwrsin<small>Shintarou Kawara</small></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#works">Works</a>
+      <a href="#services">Services</a>
+      <a href="#experience">Experience</a>
+      <a href="#archive">Archive</a>
+      <a href="#updates">Updates</a>
+      <a href="{{ '/apps/' | relative_url }}">Apps</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <p class="availability"><i aria-hidden="true"></i>Available for new projects&nbsp;·&nbsp;新規案件のご相談受付中</p>
+      <p class="eyebrow">Freelance Software Engineer — Fukuoka, Japan</p>
+      <h1>Shintarou Kawara<br><span class="handle">as kwrsin</span></h1>
+      <p class="hero-role">Web apps, iOS apps &amp; browser games.</p>
+      <p class="lead">I have been freelancing for over 10 years, mainly in front-end development — from banking ATM systems to playful tools and games that anyone can open in a browser.</p>
+      <p class="lead-ja">福岡を拠点に、Webアプリ・iOSアプリ・ブラウザゲームを開発しています。銀行ATMの開発経験を土台に、使いやすく、少し楽しいものを作ります。</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#works">View works&nbsp;·&nbsp;作品を見る</a>
+        <a class="btn btn-ghost" href="#contact">Contact&nbsp;·&nbsp;お問い合わせ</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong>10+ years</strong><span>Freelance experience · フリーランス歴</span></div>
+        <div class="stat"><strong>Front-end</strong><span>Main focus · 得意分野</span></div>
+        <div class="stat"><strong>Banking ATMs</strong><span>Enterprise background · 業務システム経験</span></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="works">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Selected Works</p>
+        <h2>Artworks &amp; apps</h2>
+        <p>Tools and games I designed and built. Most run right in your browser — no sign-up, no install.</p>
+        <p class="ja">代表作です。多くはブラウザですぐ試せます。</p>
+      </div>
+
+      <div class="filters" role="group" aria-label="Filter works">
+        <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All</button>
+        <button class="filter-btn" type="button" data-filter="tool" aria-pressed="false">Tools</button>
+        <button class="filter-btn" type="button" data-filter="game" aria-pressed="false">Games</button>
+        <button class="filter-btn" type="button" data-filter="ios" aria-pressed="false">iOS</button>
+      </div>
+
+      <div class="works">
+        <article class="card" data-kind="tool">
+          <div class="card-visual"><span class="badge">Tool · 2027</span><img src="{{ '/node-to-json/icon.svg' | relative_url }}" alt="Node to JSON icon"></div>
+          <div class="card-body">
+            <h3>Node to JSON</h3>
+            <p>Build JSON visually, one node at a time. Tree or mind-map view, keyboard-friendly editing, and an installable PWA that works offline.</p>
+            <p class="ja">ノードをつないでJSONを視覚的に組み立てるツール。</p>
+            <div class="tags"><span class="tag">PWA</span><span class="tag">JSON</span><span class="tag">Offline</span></div>
+            <div class="card-links"><a href="{{ '/node-to-json/' | relative_url }}">Try it</a></div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="tool">
+          <div class="card-visual"><span class="badge">Tool · 2026</span><img src="{{ '/icon_shelf/icon-512.png' | relative_url }}" alt="ICON SHELF icon"></div>
+          <div class="card-body">
+            <h3>ICON SHELF</h3>
+            <p>A clean, customizable URL icon launcher PWA. Frosted-glass group frames, keyboard-first navigation, and automatic light/dark themes.</p>
+            <p class="ja">散らかったブックマークを、アイコンの棚に整理するランチャー。</p>
+            <div class="tags"><span class="tag">PWA</span><span class="tag">Productivity</span><span class="tag">Keyboard-first</span></div>
+            <div class="card-links"><a href="{{ '/icon_shelf/' | relative_url }}">Try it</a></div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="tool">
+          <div class="card-visual"><span class="badge">Tool · 2026</span><img src="{{ '/lwsm/icon-512.png' | relative_url }}" alt="Light Weight Simple Memo icon"></div>
+          <div class="card-body">
+            <h3>Light Weight Simple Memo</h3>
+            <p>A tiny memo pad for Markdown &amp; HTML. Auto-save, preview/edit toggle, find &amp; replace, dark mode — and your notes stay on your device.</p>
+            <p class="ja">MarkdownとHTMLに対応した、小さなメモ帳。</p>
+            <div class="tags"><span class="tag">PWA</span><span class="tag">Markdown</span><span class="tag">Offline</span></div>
+            <div class="card-links"><a href="{{ '/lwsm/' | relative_url }}">Try it</a></div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="tool">
+          <div class="card-visual"><span class="badge">Tool · 2026</span><span class="card-mark" aria-hidden="true">ML</span></div>
+          <div class="card-body">
+            <h3>Mini Local File Manager</h3>
+            <p>A lightweight local file manager that runs entirely in your browser. No server, no cloud, no uploads — fast and private.</p>
+            <p class="ja">ブラウザ内で完結する、軽量ローカルファイルマネージャ。</p>
+            <div class="tags"><span class="tag">Open source</span><span class="tag">Privacy</span><span class="tag">Web</span></div>
+            <div class="card-links"><a href="https://github.com/kwrsin/mini-local-filemanager">View on GitHub</a></div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="tool ios">
+          <div class="card-visual"><span class="badge badge-ios">iOS App</span><img src="{{ '/pastack/images/Icon.svg' | relative_url }}" alt="Pastack app icon"></div>
+          <div class="card-body">
+            <h3>Pastack</h3>
+            <p>A text clipboard manager for iPhone. Save clips, tag and search them, and paste them into documents on your Mac or iPad.</p>
+            <p class="ja">文章作成を助ける、iPhone向けテキスト／クリップボード管理アプリ。</p>
+            <div class="tags"><span class="tag">iOS</span><span class="tag">Productivity</span><span class="tag">Free</span></div>
+            <div class="card-links">
+              <a href="https://apps.apple.com/jp/app/pastack/id1597700110">View on the App Store</a>
+              <a class="sub" href="{{ '/pastack/' | relative_url }}">Guide</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="game">
+          <div class="card-visual"><span class="badge">Game · 2026</span><img class="wide" src="{{ '/games/MuscleRevenger/assets/logo.png' | relative_url }}" alt="Muscle Revenger logo"></div>
+          <div class="card-body">
+            <h3>Muscle Revenger</h3>
+            <p>An action-packed escape and revenge game. Play Match, a falsely accused pro wrestler fighting his way out of a guarded prison.</p>
+            <p class="ja">冤罪のプロレスラーが刑務所から脱出するアクションゲーム。</p>
+            <div class="tags"><span class="tag">Browser game</span><span class="tag">Action</span></div>
+            <div class="card-links"><a href="{{ '/games/MuscleRevenger/' | relative_url }}">Play</a></div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="game">
+          <div class="card-visual"><span class="badge">Game · 2025</span><span class="card-mark" aria-hidden="true">AR</span></div>
+          <div class="card-body">
+            <h3>ACROSS RIDER</h3>
+            <p>A high-speed mix of motorcycle racing and a man&rsquo;s burning story. Race against time, grab coins and fuel, and finish in the top 3.</p>
+            <p class="ja">バイクレースと男の物語を組み合わせた高速レーシングゲーム。</p>
+            <div class="tags"><span class="tag">Browser game</span><span class="tag">Racing</span></div>
+            <div class="card-links"><a href="{{ '/games/AcrossRider/' | relative_url }}">Play</a></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Services</p>
+        <h2>What I can build for you</h2>
+        <p>From business systems that must not break, to small tools and games people enjoy. I am looking forward to new challenges.</p>
+        <p class="ja">できることです。新しい挑戦も歓迎します。</p>
+      </div>
+      <div class="grid-3">
+        <div class="panel">
+          <h3>Web Applications</h3>
+          <p>Front-end development for end-user web apps in Japan, with long experience in interfaces people use every day.</p>
+          <p class="ja">国内エンドユーザー向けWebアプリの開発。</p>
+        </div>
+        <div class="panel">
+          <h3>iOS Applications</h3>
+          <p>Native iPhone apps such as <a href="https://apps.apple.com/jp/app/pastack/id1597700110">Pastack</a>, from idea to App Store release.</p>
+          <p class="ja">企画からApp Store公開まで対応します。</p>
+        </div>
+        <div class="panel">
+          <h3>Browser Games</h3>
+          <p>Games that run in the browser — action, racing, and strategy — with original art, sound, and stage design.</p>
+          <p class="ja">ブラウザでそのまま遊べるゲーム制作。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Experience &amp; Skills</p>
+        <h2>Background</h2>
+        <p>Enterprise reliability, indie curiosity.</p>
+        <p class="ja">経歴とスキルです。</p>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Achievements</h3>
+          <ul>
+            <li><strong>ATMs for Japanese banking</strong> — 銀行ATMシステム</li>
+            <li><strong>Boarding ticket management</strong> — 搭乗券管理</li>
+            <li><strong>Inventory control</strong> — 在庫管理</li>
+            <li><strong>EC shopping carts</strong> — ECカート</li>
+            <li><strong>EA development for MT4</strong> — MT4向けEA開発</li>
+            <li><strong>Many other web applications</strong> — その他多数のWebアプリ</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Languages &amp; tools</h3>
+          <p>Japanese native. English: enough to work with, still improving.</p>
+          <p class="ja">日本語は母語、英語は仕事で使える範囲で対応します。</p>
+          <div class="chips">
+            <span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JavaScript</span>
+            <span class="chip">Python</span><span class="chip">Java</span><span class="chip">Ruby</span>
+            <span class="chip">C++</span><span class="chip">SQL</span><span class="chip">Bash</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="archive">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">More &amp; Archive</p>
+        <h2>Earlier works</h2>
+        <p>Older pieces, including a few that have retired. They are part of the road here.</p>
+        <p class="ja">旧作と、役目を終えた作品たちです。</p>
+      </div>
+      <div class="rows">
+        <div class="row">
+          <div><h3>Mind Elixir for kwrsin</h3><p>A free mind-map tool. No login, no install — just open it in your browser.</p></div>
+          <span class="meta">2025–</span><a href="{{ '/mefk/' | relative_url }}">Open</a>
+        </div>
+        <div class="row">
+          <div><h3>Flappy Chart</h3><p>A game about money coming and going. Mostly going.</p></div>
+          <span class="meta">2018–</span><a href="{{ '/games/FlappyChart/' | relative_url }}">Play</a>
+        </div>
+        <div class="row">
+          <div><h3>PirateTacticsR</h3><p>A browser tactics game.</p></div>
+          <span class="meta">Game</span><a href="{{ '/games/PirateTacticsR/' | relative_url }}">Play</a>
+        </div>
+        <div class="row ended">
+          <div><h3>Ran Ran Ranse</h3><p>A retro strategy game combined with a smartphone app.</p></div>
+          <span class="meta">2019–2023</span>
+        </div>
+        <div class="row ended">
+          <div><h3>Okappa</h3><p>A 3D model study, built in Blender from collected data.</p></div>
+          <span class="meta">2017–</span>
+        </div>
+        <div class="row ended">
+          <div><h3>Yabusame — Horseback Archery</h3><p>An endless-scrolling archery game. Retired in 2019.</p></div>
+          <span class="meta">2014–2019</span>
+        </div>
+        <div class="row ended">
+          <div><h3>Plus 1 Count</h3><p>A simple Game Center counter app. Retired as the App Store evolved.</p></div>
+          <span class="meta">2015–2018</span>
+        </div>
+        <div class="row ended">
+          <div><h3>Pochittona</h3><p>A Safari extension for scrolling by mouse movement. A short, bright life.</p></div>
+          <span class="meta">2015</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="updates">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Updates</p>
+        <h2>Release notes</h2>
+        <p>Announcements and support information for my apps.</p>
+        <p class="ja">リリース情報とサポートのお知らせです。</p>
+      </div>
+      <div class="rows">
+        {% for post in site.posts limit: 5 %}
+        <div class="row">
+          <div><h3>{{ post.title | escape }}</h3></div>
+          <span class="meta">{{ post.date | date: "%Y-%m-%d" }}</span>
+          <a href="{{ post.url | relative_url }}">Read</a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="contact-box">
+        <p class="eyebrow">Contact</p>
+        <h2>Let&rsquo;s build something.</h2>
+        <p>Questions, feedback, and project inquiries are welcome — in Japanese or English.</p>
+        <p>お仕事のご相談、感想、ご要望をお待ちしています。</p>
+        <div class="cta-row" style="margin:26px 0 0">
+          <a class="btn btn-primary" href="mailto:{{ site.email }}">Send an email</a>
+          <a class="btn btn-ghost" href="https://github.com/{{ site.github_username }}">GitHub</a>
+          <a class="btn btn-ghost" href="https://twitter.com/{{ site.twitter_username }}">Twitter / X</a>
+          <a class="btn btn-ghost" href="https://kawala.lsv.jp/">KawalaWeb</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© {{ site.time | date: "%Y" }} Shintarou Kawara (kwrsin) — Fukuoka, Japan</span>
+    <nav aria-label="Footer">
+      <a href="{{ '/apps/' | relative_url }}">Apps</a>
+      <a href="{{ '/privacy_policy/privacy_policy.html' | relative_url }}">Privacy Policy</a>
+      <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="{{ '/assets/js/portfolio.js' | relative_url }}" defer></script>
+</body>
+</html>
